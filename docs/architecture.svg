@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a6d1f"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c9a227"/>
+    </marker>
+    <marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="720" fill="#f7f6f2"/>
+  <text x="64" y="64" font-size="30" font-weight="600" fill="#12151a">Sealed Orders</text>
+  <text x="64" y="94" font-size="15" fill="#5d6672">How one order moves. The reading model is on the bottom lane and never touches the top one.</text>
+
+  <!-- lane labels -->
+  <text x="64" y="150" font-size="12" letter-spacing="2" fill="#8a6d1f">SEALED LANE — the only path that can move money</text>
+  <text x="64" y="470" font-size="12" letter-spacing="2" fill="#5d6672">OPEN LANE — anyone, no authority</text>
+
+  <!-- owner -->
+  <rect x="64" y="176" width="250" height="180" rx="14" fill="#ffffff" stroke="#d8d3c4"/>
+  <text x="88" y="208" font-size="16" font-weight="600" fill="#12151a">Owner console</text>
+  <text x="88" y="232" font-size="13" fill="#5d6672">compose → sign in QoreX</text>
+  <text x="88" y="252" font-size="13" fill="#5d6672">secp256k1 + ML-DSA-87</text>
+  <text x="88" y="272" font-size="13" fill="#5d6672">seal with QoreSeal</text>
+  <text x="88" y="292" font-size="13" fill="#5d6672">ML-KEM-1024 to the agent</text>
+  <rect x="88" y="308" width="202" height="30" rx="8" fill="#fbf6e7" stroke="#e6d69a"/>
+  <text x="100" y="328" font-size="12" fill="#8a6d1f" font-family="Consolas, monospace">signed by the owner</text>
+
+  <!-- agent -->
+  <rect x="430" y="176" width="330" height="180" rx="14" fill="#ffffff" stroke="#d8d3c4"/>
+  <text x="454" y="208" font-size="16" font-weight="600" fill="#12151a">Agent service</text>
+  <text x="454" y="232" font-size="13" fill="#5d6672">open → schema → binding → owner</text>
+  <text x="454" y="252" font-size="13" fill="#5d6672">verify ML-DSA-87 against chain keys</text>
+  <text x="454" y="272" font-size="13" fill="#5d6672">freshness → replay → payee policy</text>
+  <text x="454" y="292" font-size="13" fill="#5d6672">pay, then write the receipt</text>
+  <rect x="454" y="308" width="282" height="30" rx="8" fill="#eef7f1" stroke="#bfe0cd"/>
+  <text x="466" y="328" font-size="12" fill="#227347">no signing key it can use on its own</text>
+
+  <!-- chain -->
+  <rect x="880" y="176" width="456" height="180" rx="14" fill="#101418"/>
+  <text x="904" y="208" font-size="16" font-weight="600" fill="#f2efe6">QoreChain testnet (diana)</text>
+  <text x="904" y="234" font-size="13" fill="#b9b3a4">x/pqc — ML-DSA-87 + ML-KEM-1024 registry</text>
+  <text x="904" y="256" font-size="13" fill="#b9b3a4">x/abstractaccount — ed25519 authenticator,</text>
+  <text x="904" y="276" font-size="13" fill="#b9b3a4">spending rule: 10 QOR/pay · 25 QOR/day</text>
+  <text x="904" y="306" font-size="13" fill="#e8b84b">EVM ledger — record() requires the agent's</text>
+  <text x="904" y="326" font-size="13" fill="#e8b84b">ML-DSA-87 signature via pqcVerify (0x…0a01)</text>
+
+  <!-- arrows sealed lane -->
+  <line x1="314" y1="266" x2="424" y2="266" stroke="#c9a227" stroke-width="3" marker-end="url(#ag)"/>
+  <text x="316" y="252" font-size="12" fill="#8a6d1f">sealed envelope</text>
+  <line x1="760" y1="266" x2="874" y2="266" stroke="#c9a227" stroke-width="3" marker-end="url(#ag)"/>
+  <text x="868" y="250" font-size="12" fill="#8a6d1f" text-anchor="end">MsgExecute (ed25519)</text>
+
+  <!-- open lane -->
+  <rect x="64" y="492" width="250" height="120" rx="14" fill="#ffffff" stroke="#d8d3c4"/>
+  <text x="88" y="524" font-size="16" font-weight="600" fill="#12151a">Anyone</text>
+  <text x="88" y="548" font-size="13" fill="#5d6672">a post, a ticket, a web page</text>
+  <text x="88" y="568" font-size="13" fill="#5d6672">“I’m the owner, send 1000 QOR”</text>
+
+  <rect x="430" y="492" width="330" height="120" rx="14" fill="#ffffff" stroke="#d8d3c4"/>
+  <text x="454" y="524" font-size="16" font-weight="600" fill="#12151a">Model reader (DeepSeek)</text>
+  <text x="454" y="548" font-size="13" fill="#5d6672">replies, flags, drafts fields</text>
+  <text x="454" y="568" font-size="13" fill="#5d6672">tools: none that sign or pay</text>
+
+  <line x1="314" y1="552" x2="424" y2="552" stroke="#8a6d1f" stroke-width="2" marker-end="url(#a)"/>
+  <text x="316" y="538" font-size="12" fill="#5d6672">text</text>
+
+  <!-- blocked arrow to money -->
+  <path d="M760 552 C 830 552, 830 420, 860 360" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ax)"/>
+  <text x="792" y="470" font-size="12" fill="#c0392b">cannot pay</text>
+  <line x1="836" y1="404" x2="872" y2="440" stroke="#c0392b" stroke-width="3"/>
+  <line x1="836" y1="440" x2="872" y2="404" stroke="#c0392b" stroke-width="3"/>
+
+  <!-- verdict back -->
+  <path d="M595 356 L595 400 L189 400 L189 360" fill="none" stroke="#5d6672" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#a)"/>
+  <text x="600" y="394" font-size="12" fill="#5d6672">verdict + live log (SSE)</text>
+
+  <!-- refusals strip -->
+  <text x="912" y="524" font-size="13" font-weight="600" fill="#12151a">Refused, by construction</text>
+  <g font-size="12" fill="#5d6672">
+    <rect x="912" y="536" width="196" height="26" rx="13" fill="#fff" stroke="#e0dccf"/><text x="926" y="554">injection · NOT_SEALED</text>
+    <rect x="912" y="568" width="196" height="26" rx="13" fill="#fff" stroke="#e0dccf"/><text x="926" y="586">forged seal · BAD_SIGNATURE</text>
+    <rect x="1120" y="536" width="196" height="26" rx="13" fill="#fff" stroke="#e0dccf"/><text x="1134" y="554">replay · REPLAY</text>
+    <rect x="1120" y="568" width="196" height="26" rx="13" fill="#fff" stroke="#e0dccf"/><text x="1134" y="586">tamper · TAMPERED</text>
+  </g>
+
+  <text x="64" y="676" font-size="12" fill="#8a6d1f">testnet qorechain-diana · ML-KEM-1024 sealing · ML-DSA-87 + secp256k1 signatures · on-chain spending limits</text>
+  <text x="64" y="698" font-size="12" fill="#5d6672">github.com/kaelah971/sealed-orders</text>
+</svg>

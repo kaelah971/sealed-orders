@@ -91,6 +91,8 @@ Three limits make that write small and accountable:
 
 ## Architecture
 
+![How an order moves: the sealed lane on top, the open lane below](docs/architecture.svg)
+
 ```
 Owner console (React/Vite)                       Agent service (Node/Fastify)
   compose order                                    open channel ──► DeepSeek (no pay tools)
