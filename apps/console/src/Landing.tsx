@@ -66,7 +66,9 @@ export function Landing() {
           The agent reads anything on the open lane and replies. Money lives on the sealed lane, where an envelope must open,
           a signature must verify, a nonce must be new, and the chain must still agree.
         </p>
-        <img className="diagram" src="/architecture.svg" alt="Owner console seals an order to the agent; the agent checks it and the chain enforces the limits; the open lane feeds the model, which cannot pay." />
+        <div className="diagram-wrap">
+          <img className="diagram" src="/architecture.svg" alt="Owner console seals an order to the agent; the agent checks it and the chain enforces the limits; the open lane feeds the model, which cannot pay." />
+        </div>
         <div className="steps">
           <Step n="1" t="Owner signs, in the wallet">Compose or draft an order, sign it in QoreX, seal it to the agent's on-chain ML-KEM key. Keys never leave the wallet.</Step>
           <Step n="2" t="Agent checks, in order">Open, schema, binding, owner, ML-DSA-87 against the chain, freshness, replay, payee policy. Any failure is a refusal, not a payment.</Step>

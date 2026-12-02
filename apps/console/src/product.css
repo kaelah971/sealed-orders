@@ -44,7 +44,9 @@
 .section { padding: 56px 0 8px; }
 .section h2 { font-size: clamp(24px, 2.6vw, 34px); margin: 0 0 10px; font-weight: 600; }
 .section .sub { color: #a9b1bb; font-size: 16px; line-height: 1.6; max-width: 760px; margin: 0 0 24px; }
-.diagram { width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #f7f6f2; }
+.diagram-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--line); background: #f7f6f2; }
+.diagram { display: block; width: 100%; }
+@media (max-width: 760px) { .diagram { width: 880px; max-width: none; } }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
 @media (max-width: 1000px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .step { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
@@ -61,6 +63,14 @@
 
 .table { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .thead, .tr { display: grid; grid-template-columns: 1.2fr .8fr 1fr 1fr; gap: 12px; padding: 11px 18px; font-size: 13px; }
+@media (max-width: 760px) {
+  .thead { display: none; }
+  .tr { grid-template-columns: 1fr auto; }
+  .tr > *:nth-child(3), .tr > *:nth-child(4) { display: none; }
+  .nav { flex-wrap: wrap; row-gap: 10px; }
+  .nav .brand { font-size: 15px; }
+  .nav nav { width: 100%; gap: 16px; overflow-x: auto; }
+}
 .thead { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; background: #12151a; }
 .tr { border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .tr code { font-size: 12px; color: #cfd6df; }
@@ -116,3 +126,6 @@
 .demo-log a { font-size: 12px; color: var(--accent); }
 .brand a.back { color: var(--muted); text-decoration: none; font-size: 18px; margin-right: 2px; }
 .brand a.back:hover { color: var(--text); }
+.demo-link { color: var(--accent); font-size: 13px; text-decoration: none; margin-left: auto; margin-right: 12px; }
+.demo-link:hover { text-decoration: underline; }
+@media (max-width: 720px) { .demo-link { display: none; } }

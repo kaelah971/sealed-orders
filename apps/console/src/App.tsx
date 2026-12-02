@@ -58,6 +58,7 @@ export function App(): JSX.Element {
             <p>The AI agent that reads anything, but only obeys orders sealed to it and signed with your post-quantum key.</p>
           </div>
         </div>
+        <a className="demo-link" href="/demo">No wallet? Run the demo →</a>
         {owner ? (
           <div className={`who ${isOwner ? "ok" : "warn"}`}>
             <span>{isOwner ? "Owner" : "Not the owner"}</span>
