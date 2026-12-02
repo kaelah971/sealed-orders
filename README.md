@@ -273,10 +273,19 @@ npm test
  ✓ apps/agent/src/ratelimit.test.ts      ( 4 tests)  53ms
  ✓ apps/agent/src/pipeline.test.ts       ( 7 tests) 171ms
  ✓ apps/agent/src/alerts.test.ts         ( 3 tests)  48ms
- ✓ apps/agent/src/contract.test.ts       ( 5 tests, opt-in) 51s
-   Test Files  7 passed (7)
-        Tests  35 passed (35)
+   Test Files  6 passed (6)
+        Tests  30 passed (30)
 ```
+
+Then the contract suite, which needs testnet gas:
+
+```bash
+npm run test:chain -w apps/agent
+ ✓ apps/agent/src/contract.test.ts       ( 5 tests) 51s
+   Tests  5 passed (5)
+```
+
+**35 tests in total.**
 
 What the protocol tests cover (the parts that must never drift, because a signature depends on them):
 
