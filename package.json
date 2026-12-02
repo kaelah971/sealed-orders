@@ -1,0 +1,12 @@
+{
+  "name": "sealed-orders",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev:agent": "npm run dev -w apps/agent",
+    "dev:console": "npm run dev -w apps/console",
+    "test": "npm test -w packages/protocol"
+  }
+}

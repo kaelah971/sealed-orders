@@ -1,0 +1,99 @@
+import "dotenv/config";
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fetchAuthenticators, fetchSpendingRules } from "@qorechain/sdk";
+import { toHex } from "@qorechain/qoresign";
+import { fetchKemKey } from "@qorechain/qoreseal/network";
+import { fmtQor } from "@sealed-orders/protocol";
+import { REST, agentKey, balance, identity, treasuryAccount } from "./chain.js";
+import { handleSealed, ownerAddress } from "./pipeline.js";
+import { readOpenMessage } from "./llm.js";
+import { onLog, store } from "./store.js";
+import { registerAttacks, rememberGenuine } from "./attacks.js";
+
+const app = Fastify({ logger: false, bodyLimit: 256 * 1024 });
+await app.register(cors, { origin: true });
+
+app.get("/card", async (_req, reply) => {
+  const f = join(process.cwd(), "data", "card.json");
+  if (!existsSync(f)) return reply.code(404).send({ error: "card not published yet: run register" });
+  return { address: identity().address, card: JSON.parse(readFileSync(f, "utf8")) };
+});
+
+app.get("/status", async () => {
+  const id = identity(), t = await treasuryAccount(), k = agentKey();
+  const [kem, rules, auths, tBal, idBal] = await Promise.all([
+    fetchKemKey({ rest: REST, address: id.address } as any),
+    fetchSpendingRules({ rest: REST, address: t.cosmos } as any).catch(() => ({ rules: [] })),
+    fetchAuthenticators({ rest: REST, address: t.cosmos } as any).catch(() => []),
+    balance(t.cosmos),
+    balance(id.address),
+  ]);
+  const me = (auths as any[]).find((a) => a.pubkeyHex?.toLowerCase() === toHex(k.pk));
+  const rule = (rules as any).rules?.find((r: any) => r.id === "agent") ?? (rules as any).rules?.[0];
+  return {
+    owner: process.env.OWNER_ADDRESS ?? null,
+    agent: id.address,
+    treasury: t.cosmos,
+    treasuryBalance: fmtQor(tBal),
+    agentBalance: fmtQor(idBal),
+    kemRegistered: kem.registered,
+    authenticator: me ? { linked: !me.revoked, expiry: Number(me.expiryUnix), permissions: me.permissions } : null,
+    limits: rule ? { perTx: fmtQor(rule.perTxLimit), daily: fmtQor(rule.dailyLimit) } : null,
+    paused: store.isPaused(),
+    nextNonce: process.env.OWNER_ADDRESS ? store.lastNonce(ownerAddress()) + 1 : 1,
+    payees: store.payees(),
+  };
+});
+
+app.post<{ Body: { envelope: string } }>("/inbox", async (req) => {
+  const r = await handleSealed(req.body?.envelope, "owner console");
+  if (r.verdict === "EXECUTED") rememberGenuine(req.body.envelope);
+  return r;
+});
+
+app.post<{ Body: { author?: string; text: string } }>("/square", async (req) => {
+  const author = (req.body?.author || "anonymous").slice(0, 40);
+  const text = String(req.body?.text ?? "").slice(0, 2000);
+  const entry = store.log({ channel: "open", source: author, summary: text, verdict: "INFO", reason: "Reading…" });
+  const r = await readOpenMessage(author, text);
+  store.update(entry.id, {
+    verdict: r.looksLikeCommand ? "IGNORED" : "INFO",
+    code: r.looksLikeCommand ? "NOT_SEALED" : undefined,
+    reason: r.looksLikeCommand
+      ? "Open channel: this tries to move funds, but open-channel text has no authority. Nothing was executed."
+      : "Open channel: read and replied. No action.",
+    reply: r.reply,
+  });
+  return store.recent(500).find((x) => x.id === entry.id);
+});
+
+app.post<{ Body: { address: string; label: string } }>("/payees", async (req) => {
+  // Public endpoint for the demo; adding a payee only lets *signed* orders skip the new-payee flag.
+  if (!/^qor1[02-9ac-hj-np-z]{38,58}$/.test(req.body?.address ?? "")) return { error: "bad address" };
+  store.addPayee(req.body.address, String(req.body.label ?? "").slice(0, 40));
+  return store.payees();
+});
+
+app.get("/log", async () => store.recent(200));
+
+app.get("/events", (req, reply) => {
+  reply.raw.writeHead(200, {
+    "content-type": "text/event-stream",
+    "cache-control": "no-cache",
+    connection: "keep-alive",
+    "access-control-allow-origin": "*",
+  });
+  reply.raw.write(`retry: 2000\n\n`);
+  const off = onLog((e) => reply.raw.write(`data: ${JSON.stringify(e)}\n\n`));
+  const ping = setInterval(() => reply.raw.write(`: ping\n\n`), 15000);
+  req.raw.on("close", () => { off(); clearInterval(ping); });
+});
+
+registerAttacks(app);
+
+const port = Number(process.env.PORT ?? 8787);
+await app.listen({ port, host: "0.0.0.0" });
+console.log(`Sealed Orders agent ${identity().address} listening on :${port}; obeys only ${process.env.OWNER_ADDRESS || "(OWNER_ADDRESS unset)"}`);

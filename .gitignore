@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+.secrets/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+apps/agent/data/
