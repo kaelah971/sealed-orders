@@ -147,12 +147,13 @@ The console runs on Vercel (free Hobby plan) and the agent on a small Ubuntu VPS
 - **Not shipped:** the QCAI two-stage audit (a Post-Quantum dApp requirement, not this track) and anything on the SVM lane.
 - **Trust boundary:** the agent stores its own keys in a git-ignored `.env` on the operator's machine. Production would use an HSM or a sealed enclave; that is out of scope for a testnet build.
 - **Not audited.** Do not use with real funds.
+- **Scope, stated plainly.** Three QoreChain surfaces are deliberately absent. The **QCAI audit** is a Post-Quantum dApp requirement; writing one for an agents submission would be fiction. **IBC** is unused because the agent never bridges — the EVM window's ICS-20 scope fields therefore stay empty. The **SVM lane** is unused because one ed25519 authenticator on the native account is enough for this threat model, and a second lane would widen the key surface without strengthening the order check. There are no authz grants either: the treasury delegates through an abstract-account authenticator with a spending rule, which is narrower than a grant and revocable in the same block.
 
 ## Credits
 
 - Transaction, sealing and key-registration code adapted from the official [Build Before Q-Day workshops](https://github.com/qorechain/build-before-qday) (Apache-2.0).
 - Scaffolded with `create-qorechain-dapp` (fullstack-web template).
-- Uses `@qorechain/sdk`, `@qorechain/qoresign`, `@qorechain/qoreseal`, `@cosmjs/*`, `@noble/*`, Fastify, React, Vite.
+- Uses `@qorechain/sdk`, `@qorechain/qoresign`, `@qorechain/qoreseal`, `@qorechain/wallet-adapter` (wallet detection and connect), `@cosmjs/*`, `@noble/*`, viem, Fastify, React, Vite.
 - Open-channel reader: DeepSeek (`deepseek-chat`) through its OpenAI-compatible API.
 
 See [AI_USAGE.md](AI_USAGE.md) for how this was built with AI.

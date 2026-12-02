@@ -1,5 +1,6 @@
 // Owner side: build an order, have QoreX sign it (secp256k1 + ML-DSA-87, keys stay in the wallet),
 // seal it to the agent with ML-KEM-1024, send it.
+import { connectQorex as connectProvider, getQorexNative, hasQorexSignAndBroadcast } from "@qorechain/wallet-adapter";
 import { envelopeToText } from "@qorechain/qoreseal";
 import { sealToAddresses } from "@qorechain/qoreseal/network";
 import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type LogEntry, type Order } from "@sealed-orders/protocol";
@@ -22,14 +23,18 @@ declare global {
 }
 
 export function qorexNative() {
-  const n = window.qorex?.native;
+  // The official adapter's detection, with a direct fallback for older builds.
+  const n = getQorexNative() ?? (window as any).qorex?.native;
   if (!n) throw new Error("QoreX not found. Install the QoreX browser extension and switch it to testnet.");
   return n;
 }
 
 export async function connectQorex(): Promise<string> {
   const n = qorexNative();
-  await n.enable(CHAIN_ID);
+  // Adapter path when the build advertises signAndBroadcast; otherwise the plain
+  // enable() call, because message signing is all this console needs from the wallet.
+  if (hasQorexSignAndBroadcast(n)) await connectProvider({ chainId: CHAIN_ID, provider: n });
+  else await n.enable(CHAIN_ID);
   // QoreX exposes Keplr's getKey; accept the other common shapes too.
   const key =
     (await n.getKey?.(CHAIN_ID)) ??
