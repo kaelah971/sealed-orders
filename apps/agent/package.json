@@ -8,7 +8,7 @@
     "start": "tsx src/server.ts",
     "init-agent": "tsx src/cli/init.ts",
     "test": "vitest run",
-    "test:chain": "RUN_CHAIN_TESTS=1 vitest run src/contract.test.ts"
+    "test:chain": "node scripts/run-chain-tests.mjs"
   },
   "dependencies": {
     "@cosmjs/amino": "^0.39.0",
