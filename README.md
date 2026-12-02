@@ -257,8 +257,10 @@ npm test
  ✓ packages/protocol/src/index.test.ts   ( 6 tests)   7ms
  ✓ apps/agent/src/inspect.test.ts        ( 7 tests)  29ms
  ✓ apps/agent/src/llm.test.ts            ( 3 tests)  11ms
-   Test Files  3 passed (3)
-        Tests  16 passed (16)
+ ✓ apps/agent/src/ratelimit.test.ts      ( 4 tests)  53ms
+ ✓ apps/agent/src/pipeline.test.ts       ( 7 tests) 171ms
+   Test Files  5 passed (5)
+        Tests  27 passed (27)
 ```
 
 What the protocol tests cover (the parts that must never drift, because a signature depends on them):
@@ -286,7 +288,19 @@ What the drafter tests cover (the no-model fallback):
 2. A sentence with no address is refused instead of invented.
 3. A zero amount is refused.
 
-**Not covered by automated tests:** the pipeline, the executor, the EVM ledger, the console. Those were verified by the experiments above, not by a test suite. That is a real gap and it is stated rather than hidden.
+What the pipeline smoke tests cover (with the chain, sealing, executor, ledger and store mocked):
+
+1. Anything that is not a sealed envelope → `NOT_SEALED`.
+2. An order addressed to another agent → `WRONG_RECIPIENT`.
+3. An order signed by a different account → `NOT_OWNER`.
+4. A signature that does not verify → `BAD_SIGNATURE`.
+5. A valid order → `EXECUTED`, with a receipt recorded.
+6. The same envelope again → `REPLAY`.
+7. A valid order while paused → `PAUSED`.
+
+What the limiter tests cover: the client is keyed on the first `X-Forwarded-For` hop rather than the proxy's address, two clients get separate buckets, a global cap stops address rotation, and keys expire with the window.
+
+**Still not covered by automated tests:** the EVM contract, the executor against a live chain, and the console. Those were verified by the experiments above, not by a test suite.
 
 ---
 
