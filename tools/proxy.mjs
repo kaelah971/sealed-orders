@@ -5,7 +5,7 @@ const REAL = { port: 8787 }, DEMO = { port: 8789, prefix: "/demo-agent" };
 const server = http.createServer((req, res) => {
   const isDemo = req.url?.startsWith(DEMO.prefix + "/") || req.url === DEMO.prefix;
   const target = isDemo ? DEMO : REAL;
-  const path = isDemo ? req.url!.slice(DEMO.prefix.length) || "/" : req.url!;
+  const path = isDemo ? req.url.slice(DEMO.prefix.length) || "/" : req.url;
   const proxy = http.request({ host: "127.0.0.1", port: target.port, path, method: req.method, headers: { ...req.headers, host: "127.0.0.1" } }, (up) => {
     res.writeHead(up.statusCode ?? 502, up.headers);
     up.pipe(res);
