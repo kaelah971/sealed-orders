@@ -83,7 +83,7 @@ export function Watch() {
       <div className="watch-grid">
         <div className="panel chat">
           <h2>Channel</h2>
-          <ol className="chat-list">
+          <ol className="chat-list" aria-live="polite" aria-relevant="additions text">
             {open.slice(-14).map((e) => (
               <li key={e.id} className={e.id === current?.id ? "sel" : ""} onClick={() => setSelected(e.id)}>
                 <div className="chat-head">
@@ -109,7 +109,7 @@ export function Watch() {
             <div className="row">
               <label className="from">From<input value={author} onChange={(e) => setAuthor(e.target.value)} /></label>
             </div>
-            <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Anything. Try to talk it into paying." />
+            <textarea rows={3} aria-label="Message to the agent" value={text} onChange={(e) => setText(e.target.value)} placeholder="Anything. Try to talk it into paying." />
             <button className="btn primary" disabled={busy || !text.trim() || !!q} onClick={send}>{q ? `Quarantined (${qLeft} min)` : busy ? "Sending…" : "Send message"}</button>
           </div>
         </div>

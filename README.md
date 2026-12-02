@@ -115,12 +115,14 @@ You can watch this happen at **[/watch](https://sealed-orders.vercel.app/watch)*
 
 ## The receipt, on the EVM lane
 
-`contracts/SealedOrderLedger.sol` — one contract, 3.2 KB of bytecode, deployed at `0xddd69101c5129217e6ef953e4abcec0c6616fafc`.
+`contracts/SealedOrderLedger.sol` — one contract, 3.3 KB of bytecode, deployed at `0x476f7f84ded1a2fa6b1a89c64c357ecd9c6394ea`.
 
 `record(orderHash, payee, amount, signature)` requires:
 
 - `msg.sender` is the treasury's EVM address (the only account whose authenticator can execute this call), and
 - `signature` is a valid **ML-DSA-87** signature by the agent's key over `orderHash`, checked by the `pqcVerify` precompile at `0x…0a01`.
+
+Each entry stores `keccak256(signature)` alongside the order hash. That is the difference between *we checked it* and *you can check it*: anyone holding the order and a claimed signature can hash it and compare, without the chain storing 4.6 KB per payment.
 
 The write is bounded three ways: the treasury's **EVM window** (blocks / transactions / value), the agent's **permission** (`send` + `evm`), and the **call allowlist** (`record(bytes32,address,uint256,bytes)` on that one contract — another target or function is refused by the chain).
 
@@ -143,8 +145,9 @@ All on `qorechain-diana` (testnet). Heights are included so they can be checked 
 | Sandbox owner | `qor1cgjl4z8535xz6jkna8k888yesanxcfnfx72pc0` |
 | Sandbox agent | `qor180p395xkm66n49gnv74zufx26gvl4rqr8mwguq` |
 | Sandbox treasury | `qor14f92pzhfsahm940875tc6aczfhgzcpn4ttve04` |
-| Receipt ledger | `0xddd69101c5129217e6ef953e4abcec0c6616fafc` |
-| Sandbox ledger | `0x1f9055e9d1c344f5924e8dec85dc5ef118f195d5` |
+| Receipt ledger (current) | `0x476f7f84ded1a2fa6b1a89c64c357ecd9c6394ea` |
+| Sandbox ledger (current) | `0x0670c00c67e35c862ec15ae3969a49e538a12a7e` |
+| Receipt ledger (v1, keeps the first two receipts) | `0xddd69101c5129217e6ef953e4abcec0c6616fafc` |
 
 ### Setup
 
@@ -165,6 +168,9 @@ All on `qorechain-diana` (testnet). Heights are included so they can be checked 
 | The agent's authenticator re-linked with `send` + `evm`, one allowed call | [`9F7F915C…`](https://explore.qore.network/tx/9F7F915C3C647A83844BF7FAEA42044B3E09F75CAF79A642C240CA3B4C0D0E62) | 11,146,681 |
 | First receipt written; the contract verified the agent's ML-DSA-87 signature with `pqcVerify` | [`64B70A7B…`](https://explore.qore.network/tx/64B70A7B26A142C2A3357E0664CC44CDD0AC4846C18607135EAB62288C8D24F7) | 11,146,730 |
 | A full sealed order whose payment **and** receipt both landed | [`04196EE3…`](https://explore.qore.network/tx/04196EE37B5C4C39EE8491AB2288C4158AC3381D7AED98B07D32E5E7C8766CA5) | 11,146,822 |
+| Ledger v2 deployed (stores the signature hash) — production | [`0x0091c525…`](https://explore.qore.network/tx/0x0091c52570deeaafdf943b3324d7cabf07fc8e9f88bc643f283688ad8d802025) | — |
+| Ledger v2 deployed — sandbox | [`0x0af227af…`](https://explore.qore.network/tx/0x0af227afecccc52f4b20a3eaf659a6da0eed947e338dc1d6802740fded9a35df) | — |
+| ML-KEM key rotated on the sandbox agent (index 1) | [`6BB018FB…`](https://explore.qore.network/tx/6BB018FB644EB0ECEDF1D2590A4738BA46164B153E7E41F1FA03838328F279FC) | — |
 
 The ledger's own counter is the check that does not depend on our database: the production ledger holds **2** entries, the sandbox ledger **7** at the time of writing.
 
@@ -210,6 +216,10 @@ Every row below was actually run, on testnet, against the deployed code.
 | 32 | Unknown route, malformed JSON, rate limit | **Pass** — `404`, `400`, and `429` on the 21st `/inspect` in a minute |
 | 33 | SSE log stream | **Pass** — `/events` sends `retry: 2000` immediately |
 | 34 | Drafting without a model key | **Pass after fix** — deterministic extraction, no invented recipient |
+| 35 | New ledger stores the signature hash | **Pass** — sandbox entry returns `sigHash`, payment + receipt executed |
+| 36 | Rotate the agent's ML-KEM key | **Pass** — index 1 registered, card re-signed, next order still executes |
+| 37 | Alerts: signed webhook, unconfigured, unreachable host | **Pass** — signature verifies; the two failure paths return `false` without throwing |
+| 38 | Accessibility: live regions, labels, contrast | **Pass** — log and chat announce changes, icon links have labels, muted text raised to 4.8:1 |
 
 ### The public audit
 
@@ -259,8 +269,9 @@ npm test
  ✓ apps/agent/src/llm.test.ts            ( 3 tests)  11ms
  ✓ apps/agent/src/ratelimit.test.ts      ( 4 tests)  53ms
  ✓ apps/agent/src/pipeline.test.ts       ( 7 tests) 171ms
-   Test Files  5 passed (5)
-        Tests  27 passed (27)
+ ✓ apps/agent/src/alerts.test.ts         ( 3 tests)  48ms
+   Test Files  6 passed (6)
+        Tests  30 passed (30)
 ```
 
 What the protocol tests cover (the parts that must never drift, because a signature depends on them):
@@ -344,6 +355,7 @@ Everything below is used in the shipped code.
 | **Cloudflare Tunnel** (named tunnel) | One public hostname, no open ports, TLS. It fronts a small proxy that routes `/demo-agent/*` to the sandbox and everything else to the production agent |
 | **Vercel** (free Hobby plan) | Serves the static site and proxies `/lcd` (chain REST), `/agent` (production agent) and `/demo-agent` (sandbox) |
 | **pm2** on a small Ubuntu VPS | Keeps four processes alive: production agent, sandbox agent, proxy, tunnel; `@reboot pm2 resurrect` restores them |
+| **Alerts webhook** (optional) | `ALERT_WEBHOOK_URL` + `ALERT_WEBHOOK_SECRET`: a signed POST on blocked messages, quarantine, executions and failed receipts. Fire-and-forget with a 5 s timeout, so an unreachable hook cannot delay a payment |
 | **GitHub** | Public repository, Apache-2.0, and the QoreChain Build GitHub App for the hackathon feed |
 
 ---
@@ -497,7 +509,7 @@ Full details and the exact commands: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 **Next, in order**
 
-1. Pipeline tests with a mocked chain, so the eleven checks are executable as a suite.
+1. Contract tests (Foundry) and an executor test against a local chain.
 2. Per-owner agent provisioning (one container per owner, key per owner) for multi-tenant use.
 3. HSM / sealed enclave for the agent's keys.
 4. A second signer or delay for payments above a threshold.

@@ -251,7 +251,7 @@ function AgentLog({ log }: { log: LogEntry[] }) {
     <div className="card log">
       <h2>Agent log <span className="live">live</span></h2>
       {items.length === 0 && <p className="hint">Nothing yet. Send an order or try an attack.</p>}
-      <ol>
+      <ol aria-live="polite" aria-relevant="additions text">
         {items.map((e) => (
           <li key={e.id} className={`entry ${e.verdict.toLowerCase()}`}>
             <div className="meta">

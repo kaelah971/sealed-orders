@@ -214,7 +214,7 @@ function Height() {
       .then((r) => r.json()).then((j) => setH(Number(j.block?.header?.height ?? 0) || null)).catch(() => {});
     load(); const t = setInterval(load, 8000); return () => clearInterval(t);
   }, []);
-  return <span className="height" title="Current testnet block height"><i />#{h ? h.toLocaleString("en-US") : "—"}</span>;
+  return <span className="height" title="Current testnet block height" aria-label={`Testnet block height ${h ?? "loading"}`}><i />#{h ? h.toLocaleString("en-US") : "—"}</span>;
 }
 
 function ConnectButton() {
@@ -230,7 +230,7 @@ function ConnectButton() {
   }, []);
 
   if (addr) {
-    return <span className="height" title={addr}><i />{addr.slice(0, 6)}…{addr.slice(-4)}</span>;
+    return <span className="height" title={addr} aria-label={`Connected as ${addr}`}><i />{addr.slice(0, 6)}…{addr.slice(-4)}</span>;
   }
   return (
     <a

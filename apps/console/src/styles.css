@@ -1,6 +1,6 @@
 :root {
   --bg: #08090a; --panel: #0e1012; --panel-2: #14171a; --line: #23272c;
-  --text: #f2f4f6; --muted: #98a1ab; --accent: #c6f24e; --accent-ink: #0b0d08;
+  --text: #f2f4f6; --muted: #a6afb9; --accent: #c6f24e; --accent-ink: #0b0d08;
   --accent-soft: rgba(198, 242, 78, .12); --accent-line: rgba(198, 242, 78, .28);
   --good: #8ce06a; --bad: #ff6b6b; --warn: #f5c451; --info: #7db4ff;
   --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
