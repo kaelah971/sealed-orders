@@ -1,0 +1,23 @@
+/* transaction view */
+.tx-wrap { max-width: 860px; margin: 24px auto 0; display: flex; flex-direction: column; gap: 14px; }
+.tx-status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.pill { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; padding: 4px 10px; border-radius: 999px; border: 1px solid #2a3036; color: var(--muted); }
+.pill.good { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.pill.bad { color: var(--bad); border-color: rgba(255, 107, 107, .35); background: rgba(255, 107, 107, .08); }
+.tx-hash { font-size: 11px; color: var(--muted); word-break: break-all; margin-left: auto; }
+.tx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 0 18px; }
+@media (max-width: 700px) { .tx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tx-grid dt { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: #6f7882; }
+.tx-grid dd { margin: 4px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tx-memo { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.tx-memo span { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; margin-right: 10px; }
+.tx-memo code { color: var(--text); }
+.tx-msgs { margin: 0; font-family: var(--font-mono); font-size: 11px; color: #7d8792; letter-spacing: .04em; }
+.tx-fail { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--bad); background: rgba(255, 107, 107, .06); border-radius: 8px; font-size: 13px; color: #ffc9c9; }
+.tx-transfer { margin: 14px 0 0; font-size: 15px; color: var(--accent); }
+.tx-transfer code { color: var(--text); font-size: 12px; }
+.tx-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tx-events li { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #1b1f23; padding-top: 8px; }
+.tx-events li:first-child { border-top: 0; padding-top: 0; }
+.ev-type { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.ev-attrs { font-size: 12px; color: #98a1ab; word-break: break-word; }

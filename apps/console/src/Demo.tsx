@@ -3,7 +3,7 @@ import type { LogEntry } from "@sealed-orders/protocol";
 import { demoApi, type LedgerView, type Status } from "./orders";
 import { Nav } from "./Landing";
 
-const EXPLORER = "https://explore.qore.network/tx/";
+const EXPLORER = "/tx/";
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-4)}` : "—");
 
 const ATTACKS: [string, string, string][] = [

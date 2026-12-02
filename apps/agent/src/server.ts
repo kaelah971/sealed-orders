@@ -7,7 +7,7 @@ import { fetchAuthenticators, fetchEvmWindow, fetchSpendingRules } from "@qorech
 import { toHex } from "@qorechain/qoresign";
 import { fetchKemKey } from "@qorechain/qoreseal/network";
 import { fmtQor } from "@sealed-orders/protocol";
-import { REST, agentKey, balance, identity, treasuryAccount } from "./chain.js";
+import { REST, agentKey, balance, getJson, identity, treasuryAccount } from "./chain.js";
 import { handleSealed, ownerAddress } from "./pipeline.js";
 import { draftOrder, readOpenMessage } from "./llm.js";
 import { onLog, store } from "./store.js";
@@ -105,6 +105,27 @@ app.post<{ Body: { address: string; label: string } }>("/payees", async (req) =>
 });
 
 app.get("/log", async () => store.recent(200));
+
+// A transaction as the testnet sees it. The public explorer defaults to mainnet,
+// so the app reads the chain itself instead of sending people to a "not found".
+app.get<{ Querystring: { hash?: string } }>("/tx", async (req) => {
+  const hash = String(req.query?.hash ?? "").replace(/^0x/, "").trim();
+  if (!/^[0-9a-fA-F]{64}$/.test(hash)) return { error: "a transaction hash is 64 hex characters" };
+  const t: any = await getJson(`/cosmos/tx/v1beta1/txs/${hash}`);
+  if (!t) return { error: `no transaction ${hash} on this chain (testnet)` };
+  const r = t.tx_response ?? {};
+  const events = (r.events ?? [])
+    .filter((e: any) => /pqc|transfer|coin_spent|abstractaccount|message|execute/i.test(e.type))
+    .map((e: any) => ({ type: e.type, attrs: (e.attributes ?? []).map((a: any) => ({ k: a.key, v: String(a.value) })) }));
+  return {
+    hash, code: r.code ?? -1, height: r.height, time: r.timestamp,
+    gasWanted: r.gas_wanted, gasUsed: r.gas_used,
+    memo: t.tx?.body?.memo ?? "", fee: t.tx?.auth_info?.fee?.amount ?? [],
+    messages: (t.tx?.body?.messages ?? []).map((m: any) => m["@type"] ?? "message"),
+    rawLog: String(r.raw_log ?? "").slice(0, 600),
+    events,
+  };
+});
 
 // The receipts, read from the chain rather than from the agent's own store.
 app.get<{ Querystring: { n?: string } }>("/ledger", async (req) => {

@@ -3,7 +3,7 @@ import { REFUSAL, type LogEntry } from "@sealed-orders/protocol";
 import { AGENT, api, buildOrder, connectQorex, payAction, signSealSend, type LedgerView, type Status } from "./orders";
 import { Nav } from "./Landing";
 
-const EXPLORER = "https://explore.qore.network/tx/";
+const EXPLORER = "/tx/";
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-6)}` : "—");
 
 export function App(): JSX.Element {
