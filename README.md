@@ -172,7 +172,7 @@ All on `qorechain-diana` (testnet). Heights are included so they can be checked 
 | Ledger v2 deployed — sandbox | [`0x0af227af…`](https://explore.qore.network/tx/0x0af227afecccc52f4b20a3eaf659a6da0eed947e338dc1d6802740fded9a35df) | — |
 | ML-KEM key rotated on the sandbox agent (index 1) | [`6BB018FB…`](https://explore.qore.network/tx/6BB018FB644EB0ECEDF1D2590A4738BA46164B153E7E41F1FA03838328F279FC) | — |
 
-The ledger's own counter is the check that does not depend on our database: the production ledger holds **2** entries, the sandbox ledger **7** at the time of writing.
+The ledger's own counter is the check that does not depend on our database. Ledger v1 (before the signature hash) holds **2** production entries and **7** sandbox entries; ledger v2 holds the entries written since, and each of them can be re-verified from its stored signature hash.
 
 ---
 

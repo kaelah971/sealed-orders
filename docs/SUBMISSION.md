@@ -80,7 +80,7 @@ Honest scope: the EVM receipt ledger and the treasury's bounded EVM window are s
 - QoreSign (ML-DSA-87) — yes
 - QoreSeal (ML-KEM-1024) — yes
 - Abstract account authenticator with spending rules — yes (send + evm, 10 QOR/pay, 25 QOR/day, allowed call allowlist)
-- EVM: authorisation window + Solidity contract + `pqcVerify` precompile — **yes** (`contracts/SealedOrderLedger.sol`, `0xddd69101c5129217e6ef953e4abcec0c6616fafc`)
+- EVM: authorisation window + Solidity contract + `pqcVerify` precompile — **yes** (`contracts/SealedOrderLedger.sol`, `0x476f7f84ded1a2fa6b1a89c64c357ecd9c6394ea`)
 - `@qorechain/wallet-adapter` (wallet detection + connect) — yes
 - `create-qorechain-dapp` scaffold — yes (fullstack-web template)
 - QCAI audit — **no** (a Post-Quantum dApp requirement, not this track)
