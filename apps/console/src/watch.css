@@ -44,3 +44,5 @@
 @media (max-width: 520px) { .nav .height { display: none; } }
 .nav .nav-connect { padding: 8px 14px; border-radius: 999px; background: #0b0d08; color: #f4f5f1; text-decoration: none; font-size: 13px; white-space: nowrap; }
 .nav .nav-connect:hover { background: #1a1d17; }
+.banner.warn { background: rgba(245, 196, 81, .08); border: 1px solid rgba(245, 196, 81, .28); color: #f7d68a; }
+.banner.warn a { color: #f5c451; }

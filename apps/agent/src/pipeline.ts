@@ -72,7 +72,7 @@ export async function handleSealed(envelopeText: string, source = "inbox"): Prom
     // 8. policy + action
     const a = order.action;
     if (a.kind === "pause") { store.setPaused(true); return done(entry.id, "EXECUTED", "Agent paused by owner order."); }
-    if (a.kind === "resume") { store.setPaused(false); return done(entry.id, "EXECUTED", "Agent resumed by owner order."); }
+    if (a.kind === "resume") { store.setPaused(false); store.clearQuarantine(); return done(entry.id, "EXECUTED", "Agent resumed by owner order; any quarantine cleared."); }
     if (store.isPaused()) throw new Refusal("PAUSED");
     if (!store.isTrusted(a.to)) {
       if (!a.newPayee) throw new Refusal("POLICY", short(a.to));

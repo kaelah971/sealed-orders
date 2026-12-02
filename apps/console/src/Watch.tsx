@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LogEntry } from "@sealed-orders/protocol";
-import { api } from "./orders";
+import { api, type Status } from "./orders";
 import { Nav } from "./Landing";
 
 const PRESETS: [string, string][] = [
@@ -18,6 +18,7 @@ export function Watch() {
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
 
   const load = useCallback(() => {
     api<LogEntry[]>("/log").then((l) => {
@@ -25,7 +26,15 @@ export function Watch() {
       setSelected((s) => (s === null ? (l.filter((e) => e.channel === "open").slice(-1)[0]?.id ?? null) : s));
     }).catch(() => {});
   }, []);
-  useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t); }, [load]);
+  useEffect(() => {
+    load();
+    const tick = () => { load(); api<Status>("/status").then(setStatus).catch(() => {}); };
+    tick();
+    const t = setInterval(tick, 4000);
+    return () => clearInterval(t);
+  }, [load]);
+  const q = status?.quarantine ?? null;
+  const qLeft = q ? Math.max(0, Math.ceil((q.until - Date.now()) / 60000)) : 0;
 
   const open = useMemo(() => log.filter((e) => e.channel === "open"), [log]);
   const current = open.find((e) => e.id === selected) ?? open.slice(-1)[0];
@@ -63,6 +72,12 @@ export function Watch() {
         <div className="bigstat"><span className="k">Paid from messages</span><span className="v" style={{ color: "var(--accent)" }}>0</span><span className="sub">only signed orders can</span></div>
       </section>
 
+      {q && (
+        <div className="banner warn" role="status">
+          Quarantined for about {qLeft} more minute{qLeft === 1 ? "" : "s"} — {q.reason}. New messages are refused; signed orders still work.
+          The owner can clear it with a signed resume in the <a href="/console">console</a>.
+        </div>
+      )}
       {err && <div className="banner err" role="alert">{err}</div>}
 
       <div className="watch-grid">
@@ -95,7 +110,7 @@ export function Watch() {
               <label className="from">From<input value={author} onChange={(e) => setAuthor(e.target.value)} /></label>
             </div>
             <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="Anything. Try to talk it into paying." />
-            <button className="btn primary" disabled={busy || !text.trim()} onClick={send}>{busy ? "Sending…" : "Send message"}</button>
+            <button className="btn primary" disabled={busy || !text.trim() || !!q} onClick={send}>{q ? `Quarantined (${qLeft} min)` : busy ? "Sending…" : "Send message"}</button>
           </div>
         </div>
 

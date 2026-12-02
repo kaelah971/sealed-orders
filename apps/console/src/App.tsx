@@ -68,6 +68,11 @@ export function App(): JSX.Element {
 
       <StatusBar s={status} />
 
+      {status?.quarantine && (
+        <div className="banner warn" role="status">
+          Open channel quarantined until {new Date(status.quarantine.until).toLocaleTimeString()} — {status.quarantine.reason}. Signed orders still work; a signed resume clears it. <a href="/watch">See the attempt →</a>
+        </div>
+      )}
       {err && <div className="banner err" role="alert">{err}</div>}
       {busy && <div className="banner busy" role="status">{busy}</div>}
 
@@ -109,6 +114,7 @@ function StatusBar({ s }: { s: Status | null }) {
       <Stat k="Agent key" v={s.authenticator?.linked ? "Linked" : s.authenticator ? "Revoked" : "Not linked"}
         sub={exp ? (left >= 1 ? `expires in ${left} h` : "expires soon") : ""} good={!!s.authenticator?.linked} />
       <Stat k="Mode" v={s.paused ? "Paused" : "Active"} sub={`next order #${s.nextNonce}`} good={!s.paused} />
+      <Stat k="Open channel" v={s.quarantine ? "Quarantined" : "Open"} sub={s.quarantine ? `until ${new Date(s.quarantine.until).toLocaleTimeString()}` : "anyone can write"} good={!s.quarantine} />
       <Stat k="Receipts" v={s.ledger ? "On chain" : "off"} sub={s.evmWindow ? `${short(s.ledger ?? "")} · ${s.evmWindow.txs} evm txs` : "no EVM window"} good={!!s.ledger && !!s.evmWindow} />
     </div>
   );

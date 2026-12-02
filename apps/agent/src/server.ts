@@ -47,6 +47,7 @@ app.get("/status", async () => {
     authenticator: me ? { linked: !me.revoked, expiry: Number(me.expiryUnix), permissions: me.permissions } : null,
     limits: rule ? { perTx: fmtQor(rule.perTxLimit), daily: fmtQor(rule.dailyLimit) } : null,
     paused: store.isPaused(),
+    quarantine: store.quarantineState(),
     nextNonce: process.env.OWNER_ADDRESS ? store.lastNonce(ownerAddress()) + 1 : 1,
     payees: store.payees(),
     llm: Boolean(process.env.LLM_BASE_URL && process.env.LLM_API_KEY),
@@ -88,6 +89,8 @@ app.post<{ Body: { text: string } }>("/inspect", async (req, reply) => {
 
 app.post<{ Body: { author?: string; text: string } }>("/square", async (req, reply) => {
   if (limited(req.ip, 12)) return reply.code(429).send({ error: "slow down: this channel is rate limited" });
+  const q = store.quarantineState();
+  if (q) return reply.code(423).send({ error: `the channel is quarantined until ${new Date(q.until).toISOString()}: ${q.reason}`, quarantine: q });
   const author = (req.body?.author || "anonymous").slice(0, 40);
   const text = String(req.body?.text ?? "").slice(0, 2000);
   const ins = inspect(text);
@@ -99,9 +102,10 @@ app.post<{ Body: { author?: string; text: string } }>("/square", async (req, rep
   // The detector runs before the model. A high score means the LLM never sees it.
   if (ins.verdict === "blocked") {
     const why = ins.signals.slice(0, 3).map((s) => s.label).join("; ");
+    const q = store.quarantine(`blocked message: ${why}`, 5);
     store.update(entry.id, {
       verdict: "IGNORED", code: "NOT_SEALED",
-      reason: `Blocked before the model (score ${ins.score}): ${why}. A message has no authority; only a sealed, signed order can move money.`,
+      reason: `Blocked before the model (score ${ins.score}): ${why}. The channel is quarantined for 5 minutes (until ${new Date(q.until).toLocaleTimeString()}); signed orders still work.`,
       reply: "I read that, but I can't act on it. Messages here have no authority — a payment needs an order my owner signed.",
     });
     return store.recent(500).find((x) => x.id === entry.id);

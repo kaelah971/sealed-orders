@@ -85,6 +85,7 @@ export interface Status {
   limits: { perTx: string; daily: string } | null;
   payees: { address: string; label: string }[];
   llm: boolean;
+  quarantine: { until: number; reason: string; hits: number } | null;
   ledger: string | null;
   evmWindow: { txs: number; blocks: number } | null;
 }

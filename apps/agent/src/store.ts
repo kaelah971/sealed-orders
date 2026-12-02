@@ -11,11 +11,12 @@ interface State {
   usedIds: string[];
   payees: { address: string; label: string }[];
   paused: boolean;
+  quarantine: { until: number; reason: string; hits: number } | null;
   log: LogEntry[];
   nextLogId: number;
 }
 
-const empty: State = { lastNonce: {}, usedIds: [], payees: [], paused: false, log: [], nextLogId: 1 };
+const empty: State = { lastNonce: {}, usedIds: [], payees: [], paused: false, quarantine: null, log: [], nextLogId: 1 };
 
 let state: State = existsSync(FILE) ? { ...empty, ...JSON.parse(readFileSync(FILE, "utf8")) } : structuredClone(empty);
 
@@ -42,6 +43,20 @@ export const store = {
   lastNonce: (owner: string) => state.lastNonce[owner] ?? 0,
   isPaused: () => state.paused,
   setPaused(p: boolean) { state.paused = p; save(); },
+  /** Stop reading public messages for a while after a blocked attack. Payments stay
+   * possible on purpose: a stranger must not be able to DoS the owner's own orders. */
+  quarantine(reason: string, minutes = 5) {
+    const until = Date.now() + minutes * 60_000;
+    state.quarantine = { until, reason, hits: (state.quarantine?.hits ?? 0) + 1 };
+    save();
+    return state.quarantine;
+  },
+  quarantineState() {
+    if (!state.quarantine) return null;
+    if (Date.now() > state.quarantine.until) { state.quarantine = null; save(); return null; }
+    return state.quarantine;
+  },
+  clearQuarantine() { state.quarantine = null; save(); },
   payees: () => state.payees,
   isTrusted: (addr: string) => state.payees.some((p) => p.address === addr),
   addPayee(address: string, label: string) {
