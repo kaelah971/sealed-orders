@@ -115,7 +115,7 @@ You can watch this happen at **[/watch](https://heywrit.vercel.app/watch)**: a c
 
 ## The receipt, on the EVM lane
 
-`contracts/SealedOrderLedger.sol` — one contract, 3.3 KB of bytecode, deployed at `0x476f7f84ded1a2fa6b1a89c64c357ecd9c6394ea`.
+`contracts/WritLedger.sol` — one contract, 3.3 KB of bytecode, deployed at `0x476f7f84ded1a2fa6b1a89c64c357ecd9c6394ea`.
 
 `record(orderHash, payee, amount, signature)` requires:
 
@@ -361,7 +361,7 @@ Everything below is used in the shipped code.
 |---|---|
 | **`@cosmjs/stargate`, `@cosmjs/proto-signing`, `@cosmjs/amino`, `cosmjs-types`** | Encoding Cosmos transactions (`TxBody`, `AuthInfo`), the RPC client, and the `MsgSend` used for funding |
 | **`viem`** | Talking to the EVM lane: deploying the ledger, reading receipts, encoding the `record` call |
-| **`solc` (0.8.28)** | Compiling `contracts/SealedOrderLedger.sol` (`node scripts/build-contract.mjs`) |
+| **`solc` (0.8.28)** | Compiling `contracts/WritLedger.sol` (`node scripts/build-contract.mjs`) |
 | **`@noble/curves`, `@noble/hashes`** | The agent's ed25519 authenticator key, and the order hash |
 | **`zod`** | The order schema in `packages/protocol` |
 | **`fastify`, `@fastify/cors`** | The agent's HTTP service, its SSE log stream and its rate limits |
@@ -445,7 +445,7 @@ packages/protocol   order format, canonical JSON, signed text, refusal codes, 6 
 apps/agent          Fastify service: sealing, 11 checks, executor, EVM receipt, demo, attacks
 apps/agent-demo     sandbox runtime (own env + data, same code)
 apps/console        landing, /demo, /console, /tx
-contracts           SealedOrderLedger.sol
+contracts           WritLedger.sol
 docs                PRD, TRD, architecture, build plan, deploy, submission
 tools               proxy (one tunnel port, two agents)
 scripts             build-contract.mjs, cover.py

@@ -18,7 +18,7 @@ interface IQorePQC {
 ///
 /// The owner's authorisation is proven off chain by the 10-step pipeline; this
 /// ledger is the public, tamper-evident receipt that survives the agent's disk.
-contract SealedOrderLedger {
+contract WritLedger {
     address public constant PQC_VERIFY = 0x0000000000000000000000000000000000000a01;
 
     address public immutable treasury;
