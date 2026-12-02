@@ -25,6 +25,7 @@ Sealed Orders splits those powers. The reading model has no tool that can sign o
 | **Agent** (Node/Fastify) | Holds the ML-KEM-1024 key, decrypts, runs a fixed 10-step check, and pays from the treasury with an ed25519 authenticator the owner linked — bounded by per-payment and daily limits, on chain. |
 | **Open channel** | Anyone can talk to the agent. It reads with **DeepSeek** (or any OpenAI-compatible model) and replies. It has no tools that sign or pay; a hostile message is data, never an instruction. |
 | **Attack lab** | Four real attacks against the running pipeline, one click each, plus an owner-signed order *above* the chain limit. The log shows the verdict for each. |
+| **Receipt ledger** (EVM) | After each payment the agent records the order on an EVM contract that verifies its ML-DSA-87 signature with `pqcVerify`. The write is bounded by the treasury's EVM window and an authenticator rule that allows exactly that one function. |
 
 ## Live on testnet — real transactions
 
@@ -38,6 +39,10 @@ Every row below is a real testnet transaction from this build, not a mock.
 | Treasury: ML-DSA-87 key registered | [`A79EC3A4…BBE1`](https://explore.qore.network/tx/A79EC3A440F91841CD74987BE1B8EF85B7C6225BE6F7064F4B63CDFD9A4EBBE1) |
 | Owner links agent key: **send only, 10 QOR/payment, 25 QOR/day, 24 h** (hybrid ML-DSA-87 verified) | [`EAC98D1E…775A`](https://explore.qore.network/tx/EAC98D1ECA337BDF3854CDC7E34B05BA5EA409ED22A84EB24668B16E2A71775A) |
 | **Sealed order executed**: ML-KEM envelope opened, owner's ML-DSA-87 signature verified against chain keys, 0.3 QOR paid | [`F323D0EF…6D1C`](https://explore.qore.network/tx/F323D0EFD2533B425F335ABB33F82E1401EF0105B0B170B7EE0CA5CF20EC6D1C) |
+| EVM authorisation window opened for the treasury (hybrid-signed; bounds the EVM side) | [`E615472C…7DA7`](https://explore.qore.network/tx/E615472CD2CF11B9BF9BD6679DF48A21E2A3AD3990AA790F8B947B86A1C07DA7) |
+| Receipt ledger deployed on the EVM lane at `0xddd6…fafc` | [`0x796cd110…c93c`](https://explore.qore.network/tx/0x796cd110f9ac3ca890d9d5b924a46f8975c9013e7928a29ebfa6f166a970c93c) |
+| Agent re-linked with **send + evm**, allowed exactly one call: `ledger.record(…)` | [`9F7F915C…0E62`](https://explore.qore.network/tx/9F7F915C3C647A83844BF7FAEA42044B3E09F75CAF79A642C240CA3B4C0D0E62) |
+| First receipt written; the contract verified the agent's ML-DSA-87 signature with `pqcVerify` | [`64B70A7B…24F7`](https://explore.qore.network/tx/64B70A7B26A142C2A3357E0664CC44CDD0AC4846C18607135EAB62288C8D24F7) |
 
 Accounts (all `qor1…`, diana testnet):
 
@@ -46,7 +51,7 @@ Accounts (all `qor1…`, diana testnet):
 - Gas wallet: `qor12zzpezkpv3jp4uze9ae26gqrcdjhw7800nhr3q`
 - Treasury: `qor1ctxswcwf94ddyp8j0lpn3u026prgllk4dmge2y`
 
-## The 10 checks every order must pass
+## The 11 checks every order must pass
 
 The order is a small JSON document. The owner signs `sealed-orders/v1\n` + canonical JSON, so the signature can never be replayed as a chain transaction.
 
@@ -60,6 +65,19 @@ The order is a small JSON document. The owner signs `sealed-orders/v1\n` + canon
 8. **Policy** — a payment to an unknown address must carry the owner's explicit "I checked this address" flag (address-poisoning protection). Pause/resume is an owner order too.
 9. **Execute** — the treasury pays through the agent's linked ed25519 authenticator. The *chain* enforces the spending rule, so a bug in the agent cannot exceed 10 QOR/payment or 25 QOR/day.
 10. **Decode the result** — a refused execution can still return code 0, so the agent decodes the authenticator execution event and reports failure honestly.
+11. **Receipt** — the order hash goes to the EVM ledger, which accepts it only with a valid ML-DSA-87 signature from the agent (checked by `pqcVerify`) and only from the treasury's EVM address.
+
+## The receipt: the chain, not the agent, keeps the books
+
+After a payment, the agent writes the order into an EVM contract, `SealedOrderLedger`, and the contract checks the agent's **ML-DSA-87 signature over the order hash** with QoreChain's `pqcVerify` precompile (`0x…0a01`) before it accepts the entry.
+
+Three limits make that write small and accountable:
+
+1. **The window.** The treasury's EVM lane is only usable while a bounded authorisation window is open (`blocks`, `maxTxs`, `maxValue`), and opening one needs a **hybrid-signed Cosmos transaction** — a stolen classical key cannot open its own.
+2. **The permission.** The agent's authenticator was re-linked with `send` + `evm`, and its spending rule allows **exactly one EVM call**: `0x<ledger>/record(bytes32,address,uint256,bytes)`. Not "the ledger", not "any contract" — that function. A different target or selector is refused by the chain.
+3. **The receipt is not a payment.** If the ledger write fails, the payment stands and the log says `receipt not written` with the reason. Money and bookkeeping have different failure modes on purpose.
+
+`init-agent -- evm` performs the one-time setup (open the window, deploy the ledger, re-link the key) and `apps/agent/src/evm/ledger.ts` writes the receipt through `MsgExecuteEVM` using the agent's authenticator, never the treasury's key.
 
 ## What the attack lab proved (test run, 2 Dec 2026)
 
@@ -106,8 +124,10 @@ npm run init-agent -w apps/agent -- register
 # 3. set OWNER_ADDRESS=<your qor1…> in apps/agent/.env, then link the agent with limits
 npm run init-agent -w apps/agent -- link 10 25 24
 npm run init-agent -w apps/agent -- rules
+# 4. EVM receipt: open the treasury's window, deploy the ledger, allow the agent one call
+npm run init-agent -w apps/agent -- evm
 
-# 4. run
+# 5. run
 npm run dev:agent      # :8787
 npm run dev:console    # :5173 — connect QoreX on testnet
 ```
@@ -123,7 +143,8 @@ The console runs on Vercel (free Hobby plan) and the agent on a small Ubuntu VPS
 ## Honest scope
 
 - **Built and verified:** the sealed-order path end to end on testnet, the chain-enforced spending rule, the owner signature check, the four attacks, the open channel with DeepSeek, the console.
-- **Designed, not shipped:** the EVM `OrderLedger` and the scoped EVM window (see the TRD). The submission is the native-account path; no EVM contract is claimed as working.
+- **Shipped:** the EVM receipt ledger, the treasury's bounded EVM window, `pqcVerify` on chain, and an authenticator rule that allowlists one call. The *window scope* fields for staking validators / ICS-20 receivers exist in the SDK but are not used here (this build never stakes or bridges).
+- **Not shipped:** the QCAI two-stage audit (a Post-Quantum dApp requirement, not this track) and anything on the SVM lane.
 - **Trust boundary:** the agent stores its own keys in a git-ignored `.env` on the operator's machine. Production would use an HSM or a sealed enclave; that is out of scope for a testnet build.
 - **Not audited.** Do not use with real funds.
 

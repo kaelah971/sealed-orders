@@ -57,15 +57,16 @@ Sealed Orders splits those powers. The reading model (DeepSeek, or any OpenAI-co
 
 How it works
 - Owner composes an order in the console, signs it in QoreX (keys never leave the wallet), and seals it to the agent's on-chain ML-KEM key.
-- The agent decrypts it, then runs a fixed 10-step check: schema, binding, owner, hybrid signature verified against chain keys, freshness, replay, payee policy.
+- The agent decrypts it, then runs a fixed set of checks: schema, binding, owner, hybrid signature verified against chain keys, freshness, replay, payee policy.
 - Payment goes out through the agent's ed25519 authenticator, which the owner linked with on-chain limits (10 QOR per payment, 25 QOR per day, 24 h expiry). A bug in the agent cannot exceed them.
-- Per-payment and daily limits, pause/resume and revocation are all owner-signed orders or chain state — never an API key.
+- After paying, the agent writes the order into an EVM contract that verifies its ML-DSA-87 signature with QoreChain's pqcVerify precompile. That write is bounded by the treasury's EVM authorisation window and by an authenticator rule that allows exactly one call: ledger.record(...).
+- Per-payment and daily limits, pause/resume, revocation and the EVM window are owner-signed orders or chain state — never an API key.
 
 The open channel is the point: anyone can try to talk the agent into paying. It replies, but its hands are tied. The attack lab proves it in one click: prompt injection, forged seal, replay and tampering all end in REFUSED/IGNORED, and an owner-signed 50 QOR order is refused by the chain for exceeding the limit.
 
 Live on QoreChain testnet (diana), with real transactions linked in the README: ML-DSA-87 and ML-KEM-1024 registration, the authenticator link with spending rules, and an executed sealed order.
 
-Honest scope: the EVM OrderLedger and scoped EVM window in the TRD are designed but not shipped; the submitted build is the native-account path, and no EVM contract is claimed as working. Testnet only, not audited.
+Honest scope: the EVM receipt ledger and the treasury's bounded EVM window are shipped and used on testnet. The window's staking/IBC scope fields are not used (this build never stakes or bridges), and the QCAI audit that the dApp track requires does not apply here. Testnet only, not audited.
 ```
 
 **Kits / features to tick (only what is true)**
@@ -73,10 +74,11 @@ Honest scope: the EVM OrderLedger and scoped EVM window in the TRD are designed 
 - QoreX wallet connection and message signing — yes
 - QoreSign (ML-DSA-87) — yes
 - QoreSeal (ML-KEM-1024) — yes
-- Abstract account authenticator with spending rules — yes
+- Abstract account authenticator with spending rules — yes (send + evm, 10 QOR/pay, 25 QOR/day, allowed call allowlist)
+- EVM: authorisation window + Solidity contract + `pqcVerify` precompile — **yes** (`contracts/SealedOrderLedger.sol`, `0xddd69101c5129217e6ef953e4abcec0c6616fafc`)
 - `create-qorechain-dapp` scaffold — yes (fullstack-web template)
-- EVM / Solidity contract — **no** (designed, not shipped)
-- QCAI audit — **no** (not a dApp-track submission)
+- QCAI audit — **no** (a Post-Quantum dApp requirement, not this track)
+- SVM lane, IBC, authz — **no**
 
 ## Before the deadline
 
