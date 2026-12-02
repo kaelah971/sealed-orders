@@ -40,7 +40,7 @@ export async function recordOnLedger(orderHash: string, payeeQor: string, amount
       wallet: k.wallet, relayer: g.cosmos, chainId: CHAIN_ID, account: t.cosmos,
       to: l.address, value: "0", data: hexToBytes(data), gasLimit: 1_500_000, nonce, digestVersion,
     } as any);
-    const res: any = await broadcastSdk(g, [msg], `sealed-order receipt ${orderHash.slice(0, 12)}`, "hybrid", 2_500_000);
+    const res: any = await broadcastSdk(g, [msg], `sealed-order receipt ${orderHash.slice(0, 12)}`, "hybrid", 1_900_000);
     if (res.code) return { ok: false, txHash: res.transactionHash, reason: `code ${res.code}: ${res.rawLog}` };
     const [x] = decodeAuthenticatorExecutions({ msgResponses: res.msgResponses ?? [], events: res.events ?? [] } as any, [msg] as any) as any[];
     if (x && !x.success) return { ok: false, txHash: res.transactionHash, reason: x.reason || x.vmError || "execution failed" };

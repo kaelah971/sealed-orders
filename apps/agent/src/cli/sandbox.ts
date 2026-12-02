@@ -55,6 +55,8 @@ const ownerMnemonic = prev.DEMO_OWNER_MNEMONIC ?? bip39(wordlist, 256);
 const treasuryMnemonic = prev.DEMO_TREASURY_MNEMONIC ?? bip39(wordlist, 256);
 const agentMnemonic = prev.AGENT_MNEMONIC ?? bip39(wordlist, 256);
 const agentEd25519 = prev.AGENT_ED25519_KEY ?? randomBytes(32).toString("hex");
+const gasMnemonic = prev.DEMO_GAS_MNEMONIC ?? bip39(wordlist, 256);
+const demoGas: any = await deriveUnifiedAccount(gasMnemonic, 0);
 
 const ownerClassical = deriveClassicalKey({ mnemonic: ownerMnemonic });
 const ownerAddress = addressFromPublicKey(ownerClassical.publicKey, "secp256k1").bech32;
@@ -67,7 +69,7 @@ const demoT: any = await deriveUnifiedAccount(treasuryMnemonic, 0);
 saveEnv({
   DEMO_OWNER_MNEMONIC: ownerMnemonic, DEMO_TREASURY_MNEMONIC: treasuryMnemonic,
   AGENT_MNEMONIC: agentMnemonic, AGENT_ED25519_KEY: agentEd25519, AGENT_KEM_INDEX: prev.AGENT_KEM_INDEX ?? "0",
-  GAS_MNEMONIC: need("GAS_MNEMONIC"), TREASURY_MNEMONIC: treasuryMnemonic, OWNER_ADDRESS: ownerAddress, DEMO_MODE: "true",
+  DEMO_GAS_MNEMONIC: gasMnemonic, GAS_MNEMONIC: gasMnemonic, TREASURY_MNEMONIC: treasuryMnemonic, OWNER_ADDRESS: ownerAddress, DEMO_MODE: "true",
   LLM_BASE_URL: need("LLM_BASE_URL"), LLM_MODEL: need("LLM_MODEL"), LLM_API_KEY: need("LLM_API_KEY"), PORT: "8789",
 });
 
@@ -89,6 +91,7 @@ async function fund(to: string, qor: string, memo: string) {
 }
 
 // 1. fund the three sandbox accounts (small: the treasury caps the demo)
+await fund(demoGas.cosmos, "3", "sandbox relayer gas");
 await fund(ownerAddress, "1.5", "sandbox owner gas");
 await fund(agentAddress, "2", "sandbox agent gas");
 await fund(demoT.cosmos, "6", "sandbox treasury");
