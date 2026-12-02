@@ -30,12 +30,15 @@ contract SealedOrderLedger {
         address payee;
         uint256 amount;
         uint64 at;
+        /// keccak256 of the ML-DSA-87 signature that was accepted, so the entry can
+        /// be re-verified later against a claimed signature without storing 4.6 KB.
+        bytes32 sigHash;
     }
 
     mapping(bytes32 => bool) public recorded;
     Entry[] private entries;
 
-    event OrderRecorded(bytes32 indexed orderHash, address indexed payee, uint256 amount, uint256 index);
+    event OrderRecorded(bytes32 indexed orderHash, address indexed payee, uint256 amount, uint256 index, bytes32 sigHash);
 
     constructor(address treasury_, bytes memory agentPqKey_) {
         require(treasury_ != address(0), "treasury required");
@@ -53,10 +56,11 @@ contract SealedOrderLedger {
             "agent post-quantum signature did not verify"
         );
 
+        bytes32 sigHash = keccak256(signature);
         recorded[orderHash] = true;
-        entries.push(Entry({orderHash: orderHash, payee: payee, amount: amount, at: uint64(block.timestamp)}));
+        entries.push(Entry({orderHash: orderHash, payee: payee, amount: amount, at: uint64(block.timestamp), sigHash: sigHash}));
         count += 1;
-        emit OrderRecorded(orderHash, payee, amount, entries.length - 1);
+        emit OrderRecorded(orderHash, payee, amount, entries.length - 1, sigHash);
     }
 
     function entryAt(uint256 i) external view returns (Entry memory) {

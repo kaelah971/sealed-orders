@@ -81,7 +81,7 @@ function findEvmHash(res: any): string | undefined {
 // ---------------------------------------------------------------------------
 // Read side: the console shows what the chain holds, not what the agent claims.
 
-export interface LedgerEntry { orderHash: string; payee: string; amount: string; at: number }
+export interface LedgerEntry { orderHash: string; payee: string; amount: string; at: number; sigHash?: string }
 
 export async function readLedger(limit = 12): Promise<{ address: string; count: number; entries: LedgerEntry[] } | null> {
   const l = ledger();
@@ -94,7 +94,7 @@ export async function readLedger(limit = 12): Promise<{ address: string; count: 
   for (let i = count - 1; i >= from; i--) {
     const e: any = await client.readContract({ address: l.address, abi: LEDGER_ABI, functionName: "entryAt", args: [BigInt(i)] });
     // viem decodes the returned struct as an array; `e.at` would be Array.prototype.at.
-    entries.push({ orderHash: e[0], payee: e[1], amount: String(e[2]), at: Number(e[3]) });
+    entries.push({ orderHash: e[0], payee: e[1], amount: String(e[2]), at: Number(e[3]), sigHash: e[4] });
   }
   return { address: l.address, count, entries };
 }

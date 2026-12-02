@@ -75,7 +75,7 @@ export async function api<T = any>(path: string, body?: unknown, base = AGENT): 
 export interface LedgerView {
   address: string | null;
   count: number;
-  entries: { orderHash: string; payee: string; amount: string; at: number }[];
+  entries: { orderHash: string; payee: string; amount: string; at: number; sigHash?: string }[];
 }
 
 export interface Status {
