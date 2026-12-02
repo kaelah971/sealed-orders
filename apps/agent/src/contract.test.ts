@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createPublicClient, createWalletClient, http, keccak256, toHex, type Chain } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
-import { deriveUnifiedAccount } from "@qorechain/sdk";
+import { deriveUnifiedAccount, fetchEvmWindow, openEvmWindowMsg } from "@qorechain/sdk";
 import { deriveCanonicalPqKey, pqSign } from "@qorechain/qoresign";
 import { LEDGER_ABI } from "./evm/ledgerAbi.js";
 
@@ -38,7 +38,14 @@ describe.skipIf(!RUN)("SealedOrderLedger on the testnet EVM", () => {
     pc = createPublicClient({ chain, transport: http(RPC) });
     wallet = createWalletClient({ chain, transport: http(RPC), account: privateKeyToAccount(treasury.privateKey) });
     art = JSON.parse(readFileSync(new URL("./evm/ledgerArtifact.json", import.meta.url), "utf8"));
-    const hash = await wallet.deployContract({ abi: art.abi, bytecode: art.bytecode, args: [treasury.evm, toHex(agentPq.publicKey)], gas: 4_000_000n });
+    // The EVM lane needs a live authorisation window; open one if it lapsed.
+    const win: any = await fetchEvmWindow({ rest: process.env.QORE_REST ?? "https://api-testnet.qore.host", address: treasury.cosmos } as any);
+    if (!win.live) {
+      const { broadcastSdk } = await import("./chain.js");
+      const r: any = await broadcastSdk(treasury, [openEvmWindowMsg({ sender: treasury.cosmos, blocks: 17280, maxTxs: 60, maxValue: "6000000" } as any)], "contract tests: open evm window");
+      if (r.code) throw new Error(`could not open the EVM window: ${r.rawLog}`);
+    }
+    const hash = await wallet.deployContract({ abi: art.abi, bytecode: art.bytecode, args: [treasury.evm, toHex(agentPq.publicKey)], gas: 3_000_000n });
     const rcpt = await pc.waitForTransactionReceipt({ hash, timeout: 180_000 });
     expect(rcpt.status).toBe("success");
     ledger = rcpt.contractAddress!;
