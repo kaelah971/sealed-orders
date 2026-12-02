@@ -9,10 +9,13 @@ export interface Limiter {
 }
 
 export function clientKey(req: { ip: string; headers: Record<string, unknown> }): string {
-  const raw = req.headers["x-forwarded-for"] ?? req.headers["x-real-ip"];
-  const first = Array.isArray(raw) ? raw[0] : String(raw ?? "");
-  const ip = first.split(",")[0].trim();
-  return ip || req.ip || "unknown";
+  // One trusted proxy in front (Vercel). Prefer x-real-ip; if only XFF is present,
+  // take the LAST hop, because a client can prepend a forged first hop.
+  const real = req.headers["x-real-ip"];
+  if (real) return (Array.isArray(real) ? real[0] : String(real)).trim();
+  const raw = req.headers["x-forwarded-for"];
+  const list = String(Array.isArray(raw) ? raw[0] : raw ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  return list.length ? list[list.length - 1] : req.ip || "unknown";
 }
 
 export function makeLimiter(perKey: number, windowMs = 60_000, globalMax = perKey * 25): Limiter {

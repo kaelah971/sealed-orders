@@ -13,10 +13,17 @@ describe("rate limiter behind a proxy", () => {
     expect(l.hit(req(proxy, "2.2.2.2"))).toBe(false);  // a different client is unaffected
   });
 
-  it("uses the first hop when several are listed", () => {
+  it("uses the last hop when several are listed (a forged first hop must not help)", () => {
     const l = makeLimiter(1, 60_000, 100);
     expect(l.hit(req("10.0.0.1", "9.9.9.9, 10.0.0.1"))).toBe(false);
-    expect(l.hit(req("10.0.0.1", "9.9.9.9, 10.0.0.1"))).toBe(true);
+    expect(l.hit(req("10.0.0.1", "1.2.3.4, 10.0.0.1"))).toBe(true); // different forged prefix, same client
+  });
+
+  it("prefers x-real-ip over a forged x-forwarded-for", () => {
+    const l = makeLimiter(1, 60_000, 100);
+    const withReal = (xff: string) => ({ ip: "10.0.0.1", headers: { "x-forwarded-for": xff, "x-real-ip": "7.7.7.7" } });
+    expect(l.hit(withReal("1.1.1.1"))).toBe(false);
+    expect(l.hit(withReal("2.2.2.2"))).toBe(true);
   });
 
   it("still has a global cap against rotating addresses", () => {
