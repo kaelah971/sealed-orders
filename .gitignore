@@ -12,3 +12,4 @@ contracts/broadcast/
 apps/agent/data/
 .agent.log
 .console.log
+.shots/

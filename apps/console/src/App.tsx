@@ -65,17 +65,19 @@ export function App(): JSX.Element {
       {busy && <div className="banner busy" role="status">{busy}</div>}
 
       <main className="grid">
-        <section className="col">
+        <section className="col col-a">
           <OrderComposer disabled={!isOwner || !!busy} onSend={(to, qor, memo, np) => run("Preparing order…", () => sendOrder(payAction(to, qor, memo, np)))} status={status} />
           <OwnerControls disabled={!isOwner || !!busy} paused={!!status?.paused}
             onPause={() => run("Pausing agent…", () => sendOrder({ kind: "pause" }))}
             onResume={() => run("Resuming agent…", () => sendOrder({ kind: "resume" }))} />
+        </section>
+        <section className="col col-b">
           <TownSquare disabled={!!busy} onPost={(author, text) => run("Posting to the open channel…", () => api("/square", { author, text }))} />
           <AttackLab disabled={!!busy} canOverspend={isOwner}
             onAttack={(k) => run(`Running attack: ${k}…`, () => api(`/attack/${k}`, {}))}
             onOverspend={() => run("Owner-signed order above the chain limit…", () => sendOrder(payAction(status!.payees[0]?.address ?? status!.agent, "50", "over the limit", true)))} />
         </section>
-        <section className="col">
+        <section className="col col-c">
           <AgentLog log={log} />
         </section>
       </main>
@@ -89,6 +91,7 @@ export function App(): JSX.Element {
 function StatusBar({ s }: { s: Status | null }) {
   if (!s) return <div className="status">Connecting to agent…</div>;
   const exp = s.authenticator ? new Date(s.authenticator.expiry * 1000) : null;
+  const left = exp ? Math.round((exp.getTime() - Date.now()) / 3_600_000) : 0;
   return (
     <div className="status">
       <Stat k="Agent" v={short(s.agent)} sub={s.kemRegistered ? "ML-KEM-1024 key on chain" : "no encryption key"} good={s.kemRegistered} />
@@ -96,7 +99,7 @@ function StatusBar({ s }: { s: Status | null }) {
       <Stat k="Treasury" v={s.treasuryBalance} sub={short(s.treasury)} />
       <Stat k="Chain limits" v={s.limits ? `${s.limits.perTx} / pay` : "not linked"} sub={s.limits ? `${s.limits.daily} / day` : ""} good={!!s.limits} />
       <Stat k="Agent key" v={s.authenticator?.linked ? "Linked" : s.authenticator ? "Revoked" : "Not linked"}
-        sub={exp ? `expires ${exp.toLocaleTimeString()}` : ""} good={!!s.authenticator?.linked} />
+        sub={exp ? (left >= 1 ? `expires in ${left} h` : "expires soon") : ""} good={!!s.authenticator?.linked} />
       <Stat k="Mode" v={s.paused ? "Paused" : "Active"} sub={`next order #${s.nextNonce}`} good={!s.paused} />
     </div>
   );

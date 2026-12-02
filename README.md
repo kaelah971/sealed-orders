@@ -17,6 +17,8 @@ Sealed Orders splits those powers. The reading model has no tool that can sign o
 
 ## What it does
 
+![The owner console: agent status, a sealed order ready to sign, the open channel, the attack lab and the live agent log](docs/screenshot.png)
+
 | | |
 |---|---|
 | **Owner console** (React) | Compose an order, sign it with QoreX (`signArbitrary`, keys stay in the wallet), seal it to the agent's on-chain ML-KEM key, send it. Kill switch and pause/resume are ordinary signed orders. |

@@ -5,7 +5,7 @@ import {
   CHAIN_ID, CLOCK_SKEW_SEC, MAX_ORDER_TTL_SEC, REFUSAL, SEAL_PURPOSE, SignedOrderSchema, fmtQor, orderHash, signedText,
   type LogEntry, type Order, type RefusalCode,
 } from "@sealed-orders/protocol";
-import { REST, identity } from "./chain.js";
+import { REST, getJson, identity } from "./chain.js";
 import { pay } from "./executor.js";
 import { store } from "./store.js";
 import { normalizeSignature } from "./signature.js";
@@ -54,9 +54,11 @@ export async function handleSealed(envelopeText: string, source = "inbox"): Prom
     if (order.owner !== ownerAddress()) throw new Refusal("NOT_OWNER", `signed by ${short(order.owner)}`);
     // 5. signature against the owner's keys on chain (secp256k1 + ML-DSA-87)
     try {
+      const ownerAcct = await getJson<any>(`/cosmos/auth/v1beta1/accounts/${order.owner}`).catch(() => null);
+      const ownerKeyType = ownerAcct?.account?.pub_key?.["@type"] ?? ownerAcct?.account?.base_account?.pub_key?.["@type"] ?? null;
       const r = await verifyMessageWithChain({
         rest: REST, chainId: CHAIN_ID, signer: order.owner, data: signedText(order),
-        signature: normalizeSignature(parsed.signature), requirePq: true,
+        signature: normalizeSignature(parsed.signature, ownerKeyType), requirePq: true,
       } as any);
       if (!r.possessionProven) throw new Error("owner ML-DSA-87 key has no proof of possession");
     } catch (e: any) { throw new Refusal("BAD_SIGNATURE", e?.code ?? e?.message); }

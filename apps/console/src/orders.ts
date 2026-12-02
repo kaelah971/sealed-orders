@@ -20,8 +20,31 @@ export function qorexNative() {
 export async function connectQorex(): Promise<string> {
   const n = qorexNative();
   await n.enable(CHAIN_ID);
-  const key = await n.getKey(CHAIN_ID);
-  return key.bech32Address as string;
+  // QoreX exposes Keplr's getKey; accept the other common shapes too.
+  const key =
+    (await n.getKey?.(CHAIN_ID)) ??
+    (await n.getAccounts?.())?.[0] ??
+    (await n.getAccount?.(CHAIN_ID));
+  const addr = key?.bech32Address ?? key?.address ?? key?.bech32 ?? key?.account;
+  if (!addr) {
+    throw new Error(
+      `QoreX connected but returned no account. Methods it exposes: ${Object.keys(n).join(", ") || "none"}. ` +
+        "Update the QoreX extension if this persists.",
+    );
+  }
+  return String(addr);
+}
+
+/** Message signing. Keplr-compatible (`signArbitrary`); a missing method is reported clearly. */
+async function signArbitrary(chainId: string, signer: string, data: string): Promise<unknown> {
+  const n = qorexNative();
+  if (typeof n.signArbitrary === "function") return n.signArbitrary(chainId, signer, data);
+  const root = (window as any).qorex;
+  if (typeof root?.signArbitrary === "function") return root.signArbitrary(chainId, signer, data);
+  throw new Error(
+    `This QoreX build does not expose message signing (signArbitrary). Methods it exposes: ${Object.keys(n).join(", ") || "none"}. ` +
+      "Update the QoreX extension (>= 0.3.5) and reload.",
+  );
 }
 
 export async function api<T = any>(path: string, body?: unknown): Promise<T> {
@@ -58,7 +81,7 @@ export const payAction = (to: string, qor: string, memo: string, newPayee: boole
 /** Sign with QoreX, seal to the agent, deliver. Returns the agent's verdict. */
 export async function signSealSend(order: Order, onStep: (s: string) => void): Promise<LogEntry> {
   onStep("Waiting for your signature in QoreX…");
-  const signature = await qorexNative().signArbitrary(CHAIN_ID, order.owner, signedText(order));
+  const signature = await signArbitrary(CHAIN_ID, order.owner, signedText(order));
   onStep("Sealing with ML-KEM-1024 to the agent's on-chain key…");
   const { address, card } = await api<{ address: string; card: unknown }>("/card");
   if (address !== order.agent) throw new Error("agent address changed; reload");
