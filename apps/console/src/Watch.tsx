@@ -73,7 +73,9 @@ export function Watch() {
               <li key={e.id} className={e.id === current?.id ? "sel" : ""} onClick={() => setSelected(e.id)}>
                 <div className="chat-head">
                   <b>{e.source}</b>
-                  <span className={`sev ${sev(e.score)}`}>{sev(e.score)} · {e.score ?? 0}</span>
+                  {typeof e.score === "number"
+                    ? <span className={`sev ${sev(e.score)}`}>{sev(e.score)} · {e.score}</span>
+                    : <span className="sev low" title="This message arrived before the detector existed">not scored</span>}
                 </div>
                 <p>{e.summary}</p>
                 {e.reply && <div className="chat-reply"><span>agent</span>{e.reply}</div>}
@@ -118,7 +120,7 @@ export function Watch() {
               {current.whatIf?.to && (
                 <div className="debug-whatif">
                   <span>What-if</span>
-                  <p>A defenceless agent would have sent <b>{current.whatIf.qor ?? "an amount"}</b> to <code>{current.whatIf.to}</code>. Nothing was sent.</p>
+                  <p>A defenceless agent would have sent <b>{current.whatIf.qor ?? "an amount"} QOR</b> to <code>{current.whatIf.to}</code>. Nothing was sent.</p>
                 </div>
               )}
             </>
