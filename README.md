@@ -66,7 +66,7 @@ Every order passes these in order. There is no shortcut and no "admin" path.
 5. **Signature** — verified against the keys registered **on chain**, with proof of possession required. Not against a key we shipped in a file.
 6. **Freshness** — not expired, not dated in the future, not long-lived.
 7. **Replay** — the nonce and order id are claimed atomically. A captured envelope is worth exactly one attempt.
-8. **Policy** — a payment to an unknown address needs the owner's explicit "I checked this address" flag. Pause and resume are owner orders too.
+8. **Policy** — a payment to an unknown address needs the owner's explicit "I checked this address" flag, and the console keeps a payee book of the ones already checked. Pause and resume are owner orders too.
 9. **Execute** — the treasury pays through the agent's authenticator. The chain enforces 10 QOR per payment and 25 QOR per day.
 10. **Decode** — a refused execution can still return code 0, so the agent decodes the authenticator's execution event and reports the real result.
 11. **Receipt** — the order hash goes to the EVM ledger, which accepts it only from the treasury's EVM address and only with a valid ML-DSA-87 signature from the agent.
@@ -220,6 +220,9 @@ Every row below was actually run, on testnet, against the deployed code.
 | 36 | Rotate the agent's ML-KEM key | **Pass** — index 1 registered, card re-signed, next order still executes |
 | 37 | Alerts: signed webhook, unconfigured, unreachable host | **Pass** — signature verifies; the two failure paths return `false` without throwing |
 | 38 | Accessibility: live regions, labels, contrast | **Pass** — log and chat announce changes, icon links have labels, muted text raised to 4.8:1 |
+| 39 | Contract tests on the testnet EVM (5 cases) | **Pass** — access control, signature length, valid record, duplicate, wrong key |
+| 40 | Payee book: add then remove an address | **Pass** — `[]` after removal; the list lives in the agent's store |
+| 41 | Click-through of the deployed demo | **Pass** — "Send a sealed order" → `EXECUTED`; "Prompt injection" → `IGNORED`; no console errors |
 
 ### The public audit
 
@@ -270,8 +273,9 @@ npm test
  ✓ apps/agent/src/ratelimit.test.ts      ( 4 tests)  53ms
  ✓ apps/agent/src/pipeline.test.ts       ( 7 tests) 171ms
  ✓ apps/agent/src/alerts.test.ts         ( 3 tests)  48ms
-   Test Files  6 passed (6)
-        Tests  30 passed (30)
+ ✓ apps/agent/src/contract.test.ts       ( 5 tests, opt-in) 51s
+   Test Files  7 passed (7)
+        Tests  35 passed (35)
 ```
 
 What the protocol tests cover (the parts that must never drift, because a signature depends on them):
@@ -311,7 +315,15 @@ What the pipeline smoke tests cover (with the chain, sealing, executor, ledger a
 
 What the limiter tests cover: the client is keyed on the first `X-Forwarded-For` hop rather than the proxy's address, two clients get separate buckets, a global cap stops address rotation, and keys expire with the window.
 
-**Still not covered by automated tests:** the EVM contract, the executor against a live chain, and the console. Those were verified by the experiments above, not by a test suite.
+What the contract tests cover — **against the real QoreChain testnet EVM**, not a local fork, because the `pqcVerify` precompile only exists there. They are opt-in (`RUN_CHAIN_TESTS=1`) since they deploy a throwaway ledger and spend testnet gas:
+
+1. A caller that is not the treasury is rejected.
+2. A signature that is not 4627 bytes is rejected.
+3. A valid entry is stored, with `sigHash = keccak256(signature)`.
+4. The same order hash cannot be recorded twice.
+5. A signature from the wrong key is rejected by the precompile.
+
+**Still not covered by automated tests:** the executor against a live chain, and the console. Those were verified by the experiments above and the click-through, not by a test suite.
 
 ---
 
@@ -509,7 +521,7 @@ Full details and the exact commands: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 **Next, in order**
 
-1. Contract tests (Foundry) and an executor test against a local chain.
+1. An executor test against a local chain (the contract is now covered on testnet).
 2. Per-owner agent provisioning (one container per owner, key per owner) for multi-tenant use.
 3. HSM / sealed enclave for the agent's keys.
 4. A second signer or delay for payments above a threshold.
