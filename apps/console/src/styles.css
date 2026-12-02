@@ -3,12 +3,17 @@
   --text: #f2f4f6; --muted: #98a1ab; --accent: #c6f24e; --accent-ink: #0b0d08;
   --accent-soft: rgba(198, 242, 78, .12); --accent-line: rgba(198, 242, 78, .28);
   --good: #8ce06a; --bad: #ff6b6b; --warn: #f5c451; --info: #7db4ff;
-  font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+  font-family: var(--font-sans);
   color: var(--text); background: var(--bg);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); }
-code, .mono, input { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+code, .mono, input { font-family: var(--font-mono); }
+h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+.app h1, .app h2 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.02em; }
 .app { max-width: 1280px; margin: 0 auto; padding: 20px 16px 40px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .brand { display: flex; gap: 14px; align-items: center; }
