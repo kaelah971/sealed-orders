@@ -11,18 +11,27 @@ A serverless function is a poor fit for the agent: the replay store is a file, a
 
 ## The setup used for this submission
 
-Console on **Vercel** (free Hobby plan), agent on the operator's machine behind a **Cloudflare quick tunnel**:
+Console on **Vercel** (free Hobby plan); agent on an Ubuntu 24.04 VPS under **pm2**, reachable through a Cloudflare tunnel (no inbound ports opened, no root needed):
 
 ```bash
-# 1. agent, locally
-npm run dev:agent                     # :8787
+# on the VPS, as the deploy user (Node 20 in ~/.local/node20)
+git clone https://github.com/kaelah971/sealed-orders.git ~/sealed-orders
+cd ~/sealed-orders && npm install --include=dev
+# copy apps/agent/.env and apps/agent/data/card.json over scp (mode 600), then:
+export PATH=$HOME/.local/node20/bin:$PATH
+pm2 start npm --name sealed-orders-agent -- run start -w apps/agent
+pm2 start ~/.local/bin/cloudflared --name sealed-orders-tunnel --     tunnel --url http://127.0.0.1:8787 --no-autoupdate
+pm2 save
+crontab -l | { cat; echo '@reboot sleep 25 && pm2 resurrect'; } | crontab -
+```
 
-# 2. public URL for the agent (no account needed; the URL lives while the process runs)
-cloudflared tunnel --url http://127.0.0.1:8787 --no-autoupdate
+The quick tunnel prints a random `https://….trycloudflare.com` URL. For a stable hostname, authorise the zone once (`cloudflared tunnel login`), then `cloudflared tunnel create sealed-agent`, `cloudflared tunnel route dns sealed-agent sealed-agent.example.com`, and run that tunnel instead.
 
-# 3. console -> Vercel, with two rewrites (see vercel.json below)
+Console to Vercel:
+
+```bash
 cd apps/console && npm run build
-vercel deploy dist --prod
+vercel deploy dist --prod        # the project's rewrites live in apps/console/vercel.json
 ```
 
 `apps/console/vercel.json` (rewrites run server-side, so the browser stays same-origin and the chain's missing CORS headers do not matter):

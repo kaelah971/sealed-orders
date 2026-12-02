@@ -118,7 +118,7 @@ Optional: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` in `apps/agent/.env` enable
 
 ## Live demo
 
-The console runs on Vercel (free Hobby plan) against the agent service on the operator's machine through a tunnel: <https://sealed-orders.vercel.app>. It is a testnet demo, and the agent is only reachable while that machine is running it — if the status bar says the agent is unreachable, that is why. See [docs/DEPLOY.md](docs/DEPLOY.md) for the setup and for how to host the agent permanently.
+The console runs on Vercel (free Hobby plan) and the agent on a small Ubuntu VPS, under pm2, behind a Cloudflare tunnel: <https://sealed-orders.vercel.app>. Both are testnet-only deployments. Vercel proxies `/lcd` to the chain REST API and `/agent` to the agent, so the browser stays same-origin. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Honest scope
 
