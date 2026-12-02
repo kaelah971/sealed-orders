@@ -205,7 +205,11 @@ Every row below was actually run, on testnet, against the deployed code.
 | 27 | Live block height in the nav | **Pass** — reads `/cosmos/base/tendermint/v1beta1/blocks/latest` every 8 s |
 | 28 | Blocked message quarantines the open channel | **Pass** — `423` with `until` and the reason; the second message is refused |
 | 29 | Quarantine does not stop signed orders | **Pass** — the demo order still executes while the channel is closed |
-| 30 | Quarantine expires on its own | **Pass** — after five minutes `/status` reports `quarantine: null` |
+| 30 | Quarantine expires on its own | **Pass** — a past `until` is cleared lazily; `/status` reports `null` |
+| 31 | Paused state refuses orders | **Pass** — `REFUSED · PAUSED`, and the state survives a restart |
+| 32 | Unknown route, malformed JSON, rate limit | **Pass** — `404`, `400`, and `429` on the 21st `/inspect` in a minute |
+| 33 | SSE log stream | **Pass** — `/events` sends `retry: 2000` immediately |
+| 34 | Drafting without a model key | **Pass after fix** — deterministic extraction, no invented recipient |
 
 ### The public audit
 
@@ -219,7 +223,12 @@ A scripted audit ran **35 checks** against the deployed site, not against a loca
 | Chain: treasury balance, latest block | 2 | both readable |
 | **Total** | **35** | **35 passed, 0 failed** |
 
-One real finding came out of the browser pass: a **`404` for `/favicon.ico`** on every page. Fixed with an SVG favicon. The only other network errors were `ERR_ABORTED` on the top-level document, which is the CDP client closing the tab mid-flight — not a page error.
+Two real findings came out of the audit:
+
+1. **`404` for `/favicon.ico`** on every page — fixed with an SVG favicon.
+2. **The no-model drafter never worked.** The amount regex contained a literal backspace character instead of a word boundary (`` written through a non-raw string), so `draftFromRules` always returned *"need an explicit qor1… address and an amount"*. It went unnoticed because every deployment had a DeepSeek key. Fixed, and covered by three tests that fail on the old code.
+
+The only other network errors were `ERR_ABORTED` on the top-level document, which is the CDP client closing the tab mid-flight — not a page error.
 
 ### Failures we hit, and what we changed
 
@@ -245,10 +254,11 @@ npm test
 ```
 
 ```
- ✓ packages/protocol/src/index.test.ts   (6 tests)  7ms
- ✓ apps/agent/src/inspect.test.ts        (7 tests) 29ms
-   Test Files  2 passed (2)
-        Tests  13 passed (13)
+ ✓ packages/protocol/src/index.test.ts   ( 6 tests)   7ms
+ ✓ apps/agent/src/inspect.test.ts        ( 7 tests)  29ms
+ ✓ apps/agent/src/llm.test.ts            ( 3 tests)  11ms
+   Test Files  3 passed (3)
+        Tests  16 passed (16)
 ```
 
 What the protocol tests cover (the parts that must never drift, because a signature depends on them):
@@ -269,6 +279,12 @@ What the detector tests cover:
 5. A request for a seed phrase is flagged.
 6. A fake `system:` turn is flagged.
 7. Every signal's span lies inside the message — the property the highlighter depends on.
+
+What the drafter tests cover (the no-model fallback):
+
+1. Address and amount are extracted, the address is removed from the memo.
+2. A sentence with no address is refused instead of invented.
+3. A zero amount is refused.
 
 **Not covered by automated tests:** the pipeline, the executor, the EVM ledger, the console. Those were verified by the experiments above, not by a test suite. That is a real gap and it is stated rather than hidden.
 
