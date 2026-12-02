@@ -51,6 +51,9 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
       "LLM_BASE_URL=",
       "LLM_MODEL=",
       "LLM_API_KEY=",
+      "# Optional: a signed webhook for blocked messages, executions and failed receipts.",
+      "# ALERT_WEBHOOK_URL=",
+      "# ALERT_WEBHOOK_SECRET=",
       "PORT=8787",
     ];
     const existing = existsSync(ENV_FILE) ? readFileSync(ENV_FILE, "utf8") + "\n" : "";

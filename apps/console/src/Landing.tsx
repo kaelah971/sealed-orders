@@ -110,7 +110,7 @@ export function Landing() {
         <div className="table">
           <div className="thead"><span>order</span><span>amount</span><span>paid to</span><span>when</span></div>
           {(l?.entries ?? []).slice(0, 6).map((e) => (
-            <div className="tr" key={e.orderHash}>
+            <div className="tr" key={e.orderHash} title={e.sigHash ? `signature hash ${e.sigHash}` : undefined}>
               <code>{short(e.orderHash)}</code>
               <span>{qor(e.amount)} QOR</span>
               <code>{short(e.payee)}</code>

@@ -76,4 +76,16 @@ The treasury's EVM authorisation window is bounded in **blocks**, not time (max 
 npx tsx apps/agent/src/cli/renew-window.ts   # close + reopen with 17,280 blocks / 60 txs / 8 QOR
 ```
 
+## Alerts
+
+Set `ALERT_WEBHOOK_URL` (and optionally `ALERT_WEBHOOK_SECRET`) in `apps/agent/.env` to receive a signed POST when a message is blocked, the channel is quarantined, a payment executes, or a receipt fails:
+
+```
+POST <url>
+content-type: application/json
+x-sealed-signature: sha256=<hmac of the raw body>
+```
+
+The call is fire-and-forget with a 5 s timeout: an unreachable receiver can never delay a payment.
+
 Never put mainnet keys in any of these. The agent's `.env` is git-ignored for exactly this reason.

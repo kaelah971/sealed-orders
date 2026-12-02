@@ -233,7 +233,7 @@ function Receipts({ view }: { view: LedgerView | null }) {
       {view.entries.length === 0 && <p className="hint">No orders recorded yet.</p>}
       <ol>
         {view.entries.map((e) => (
-          <li key={e.orderHash}>
+          <li key={e.orderHash} title={e.sigHash ? `signature hash ${e.sigHash}` : undefined}>
             <code>{e.orderHash.slice(0, 10)}…</code>
             <span>{qor(e.amount)} QOR</span>
             <span className="to">{short(e.payee)}</span>
