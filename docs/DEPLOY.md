@@ -68,4 +68,12 @@ For a deployment that survives reboots and judges' clicks:
 1. **Agent on Render** (free web service): build `npm install && npm run build -w apps/agent`, start `npm run start -w apps/agent`, set the `apps/agent/.env` values as environment variables, and mount a disk for `apps/agent/data` if you want the replay store to persist. Free services sleep after ~15 minutes idle; the first request wakes them in ~30 s.
 2. Point the console's `/agent` rewrite at that service and redeploy.
 
+## The EVM receipt window
+
+The treasury's EVM authorisation window is bounded in **blocks**, not time (max 17,280 ≈ 5 h on testnet). Receipts stop when it lapses; payments do not. Re-open it deliberately before a demo or a recording:
+
+```bash
+npx tsx apps/agent/src/cli/renew-window.ts   # close + reopen with 17,280 blocks / 60 txs / 8 QOR
+```
+
 Never put mainnet keys in any of these. The agent's `.env` is git-ignored for exactly this reason.
