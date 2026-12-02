@@ -124,10 +124,29 @@ function OrderComposer({ disabled, onSend, status }: { disabled: boolean; status
   const [memo, setMemo] = useState("");
   const known = useMemo(() => status?.payees.some((p) => p.address === to.trim()), [status, to]);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [sentence, setSentence] = useState("");
+  const [draftNote, setDraftNote] = useState<string | null>(null);
+  const [drafting, setDrafting] = useState(false);
+
+  async function draft() {
+    if (!sentence.trim()) return;
+    setDrafting(true); setDraftNote("Reading your sentence…");
+    try {
+      const r = await api<{ ok: boolean; to?: string; qor?: string; memo?: string; reason?: string; by: string }>("/draft", { text: sentence });
+      if (r.ok) {
+        setTo(r.to ?? ""); setQor(r.qor ?? "1"); setMemo(r.memo ?? "");
+        setDraftNote(`${r.by === "model" ? "Drafted by the model" : "Drafted from the text"} — check every field before signing.`);
+      } else setDraftNote(r.reason ?? "Could not draft that.");
+    } catch (e: any) { setDraftNote(e?.message ?? "draft failed"); }
+    finally { setDrafting(false); }
+  }
   return (
     <div className="card">
       <h2>Sealed order</h2>
       <p className="hint">Signed in QoreX, encrypted to the agent's on-chain key, then checked by the agent and limited by the chain.</p>
+      <label>Draft from a sentence<input value={sentence} onChange={(e) => setSentence(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); draft(); } }} placeholder={status?.llm ? "pay 2 QOR to qor1… for the design work" : "no model configured — the text still needs an address and an amount"} spellCheck={false} /></label>
+      <button className="ghost" disabled={drafting || !sentence.trim()} onClick={draft}>{drafting ? "Drafting…" : "Draft fields"}</button>
+      {draftNote && <p className="draft">{draftNote}</p>}
       <label>Pay to<input value={to} onChange={(e) => setTo(e.target.value)} placeholder="qor1…" list="payees" spellCheck={false} /></label>
       <datalist id="payees">{status?.payees.map((p) => <option key={p.address} value={p.address}>{p.label}</option>)}</datalist>
       <div className="row">

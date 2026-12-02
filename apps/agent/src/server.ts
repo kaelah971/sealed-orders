@@ -9,7 +9,7 @@ import { fetchKemKey } from "@qorechain/qoreseal/network";
 import { fmtQor } from "@sealed-orders/protocol";
 import { REST, agentKey, balance, identity, treasuryAccount } from "./chain.js";
 import { handleSealed, ownerAddress } from "./pipeline.js";
-import { readOpenMessage } from "./llm.js";
+import { draftOrder, readOpenMessage } from "./llm.js";
 import { onLog, store } from "./store.js";
 import { registerAttacks, rememberGenuine } from "./attacks.js";
 import { ledger } from "./evm/ledger.js";
@@ -47,6 +47,7 @@ app.get("/status", async () => {
     paused: store.isPaused(),
     nextNonce: process.env.OWNER_ADDRESS ? store.lastNonce(ownerAddress()) + 1 : 1,
     payees: store.payees(),
+    llm: Boolean(process.env.LLM_BASE_URL && process.env.LLM_API_KEY),
     ledger: ledger()?.address ?? null,
     evmWindow: win && (win as any).live ? { txs: Number((win as any).remainingTxs), blocks: Number((win as any).remainingBlocks) } : null,
   };
@@ -68,6 +69,15 @@ function limited(ip: string, max: number, windowMs = 60_000): boolean {
   hits.set(ip, arr);
   return arr.length > max;
 }
+
+// Owner-side drafting: the model proposes the fields of an order; the owner still
+// signs it in QoreX. Nothing here can sign, seal or pay.
+app.post<{ Body: { text: string } }>("/draft", async (req, reply) => {
+  if (limited(req.ip, 12)) return reply.code(429).send({ error: "slow down: drafting is rate limited" });
+  const text = String(req.body?.text ?? "").slice(0, 500);
+  if (!text.trim()) return reply.code(400).send({ error: "say what to pay, e.g. \"pay 2 QOR to qor1… for design work\"" });
+  return draftOrder(text);
+});
 
 app.post<{ Body: { author?: string; text: string } }>("/square", async (req, reply) => {
   if (limited(req.ip, 12)) return reply.code(429).send({ error: "slow down: this channel is rate limited" });
