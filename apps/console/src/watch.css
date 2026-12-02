@@ -42,3 +42,5 @@
 .nav .height { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: #227347; background: #eaf6ee; border-radius: 999px; padding: 7px 11px; white-space: nowrap; }
 .nav .height i { width: 6px; height: 6px; border-radius: 99px; background: #2fbf71; display: inline-block; }
 @media (max-width: 520px) { .nav .height { display: none; } }
+.nav .nav-connect { padding: 8px 14px; border-radius: 999px; background: #0b0d08; color: #f4f5f1; text-decoration: none; font-size: 13px; white-space: nowrap; }
+.nav .nav-connect:hover { background: #1a1d17; }

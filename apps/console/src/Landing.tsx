@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type LedgerView, type Status } from "./orders";
+import { api, connectQorex, type LedgerView, type Status } from "./orders";
 
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-4)}` : "—");
 const qor = (u: string | number) => (Number(u) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
@@ -217,6 +217,37 @@ function Height() {
   return <span className="height" title="Current testnet block height"><i />#{h ? h.toLocaleString("en-US") : "—"}</span>;
 }
 
+function ConnectButton() {
+  const [addr, setAddr] = useState<string | null>(null);
+  const [hasWallet, setHasWallet] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const check = () => setHasWallet(Boolean((window as any).qorex?.native));
+    check();
+    const t = setInterval(check, 2000);
+    return () => clearInterval(t);
+  }, []);
+
+  if (addr) {
+    return <span className="height" title={addr}><i />{addr.slice(0, 6)}…{addr.slice(-4)}</span>;
+  }
+  return (
+    <a
+      className="solid nav-connect"
+      href="/console"
+      onClick={(e) => {
+        if (!hasWallet) return; // no wallet: go to the console, where the explanation is
+        e.preventDefault();
+        setBusy(true);
+        connectQorex().then(setAddr).catch(() => { window.location.href = "/console"; }).finally(() => setBusy(false));
+      }}
+    >
+      {busy ? "Connecting…" : hasWallet ? "Connect QoreX" : "Connect"}
+    </a>
+  );
+}
+
 export function Nav() {
   return (
     <div className="nav">
@@ -231,9 +262,7 @@ export function Nav() {
         <a href="/#record">The record</a>
       </nav>
       <Height />
-      <div className="actions">
-        <a className="solid" href="/console">Connect</a>
-      </div>
+      <ConnectButton />
     </div>
   );
 }
