@@ -121,6 +121,22 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
     console.log(`  ${EXPLORER_TX}${res.transactionHash} ${hybrid ? "(hybrid ML-DSA-87 verified)" : ""}`);
   },
 
+  // Register a fresh ML-KEM-1024 key, bump the index, re-sign the recipient card.
+  // Old envelopes still open: the pipeline tries indices from the current one down to 0.
+  async "rotate-kem"() {
+    const id = identity();
+    const next = id.kemIndex + 1;
+    const keys = id.sealKeys(next);
+    const tx = await broadcastIdentity(id, [buildRegisterKemKeyMessage({ sender: id.address, mlkemPublicKey: keys.mlkemPublicKey } as any)]);
+    console.log(`ML-KEM index ${next} registered  ${EXPLORER_TX}${tx.hash}`);
+    const env = readFileSync(ENV_FILE, "utf8").replace(/^AGENT_KEM_INDEX=.*$/m, `AGENT_KEM_INDEX=${next}`);
+    writeFileSync(ENV_FILE, env, { mode: 0o600 });
+    mkdirSync(DATA, { recursive: true });
+    const card = signRecipientCard({ chainId: CHAIN_ID, address: id.address, keys, classicalKey: id.classical, pqKey: id.pq } as any);
+    writeFileSync(join(DATA, "card.json"), JSON.stringify(card, null, 2));
+    console.log(`AGENT_KEM_INDEX=${next}; card re-signed. Restart the agent to pick it up.`);
+  },
+
   async rules() {
     const t = await treasuryAccount(), k = agentKey();
     const [r, auths, n] = await Promise.all([

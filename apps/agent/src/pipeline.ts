@@ -8,6 +8,7 @@ import {
 import { REST, getJson, identity } from "./chain.js";
 import { pay } from "./executor.js";
 import { recordOnLedger } from "./evm/ledger.js";
+import { notify } from "./alerts.js";
 import { store } from "./store.js";
 import { normalizeSignature } from "./signature.js";
 
@@ -86,6 +87,12 @@ export async function handleSealed(envelopeText: string, source = "inbox"): Prom
     // with QoreChain's pqcVerify precompile. A failed receipt never undoes the payment.
     store.update(entry.id, { reason: "Paid. Recording the receipt on the EVM ledger…" });
     const receipt = await recordOnLedger(hash, a.to, a.amount);
+    void notify({
+      kind: receipt.ok ? "executed" : "receipt_failed",
+      summary: `Paid ${fmtQor(a.amount)} to ${short(a.to)}`,
+      detail: receipt.ok ? `Receipt ${receipt.evmHash ?? receipt.txHash ?? ""}` : receipt.reason,
+      href: r.txHash ? `https://sealed-orders.vercel.app/tx/${r.txHash}` : undefined,
+    });
     const evm = receipt.ok ? "Receipt recorded on the EVM ledger, PQ-verified on chain." : `Payment done; receipt not written (${receipt.reason}).`;
     return done(entry.id, "EXECUTED", `Paid ${fmtQor(a.amount)} to ${short(a.to)}. Owner signature verified with ML-DSA-87. ${evm}`, r.txHash, {
       evmHash: receipt.ok ? receipt.evmHash : undefined,

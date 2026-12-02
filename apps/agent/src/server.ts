@@ -11,6 +11,7 @@ import { REST, agentKey, balance, getJson, identity, treasuryAccount } from "./c
 import { handleSealed, ownerAddress } from "./pipeline.js";
 import { draftOrder, readOpenMessage } from "./llm.js";
 import { inspect } from "./inspect.js";
+import { alertsConfigured, notify } from "./alerts.js";
 import { onLog, store } from "./store.js";
 import { registerAttacks, rememberGenuine } from "./attacks.js";
 import { ledger, readLedger } from "./evm/ledger.js";
@@ -51,6 +52,7 @@ app.get("/status", async () => {
     nextNonce: process.env.OWNER_ADDRESS ? store.lastNonce(ownerAddress()) + 1 : 1,
     payees: store.payees(),
     llm: Boolean(process.env.LLM_BASE_URL && process.env.LLM_API_KEY),
+    alerts: alertsConfigured(),
     ledger: ledger()?.address ?? null,
     evmWindow: win && (win as any).live ? { txs: Number((win as any).remainingTxs), blocks: Number((win as any).remainingBlocks) } : null,
   };
@@ -99,6 +101,8 @@ app.post<{ Body: { author?: string; text: string } }>("/square", async (req, rep
   if (ins.verdict === "blocked") {
     const why = ins.signals.slice(0, 3).map((s) => s.label).join("; ");
     const q = store.quarantine(`blocked message: ${why}`, 5);
+    void notify({ kind: "blocked", summary: `Blocked a message scoring ${ins.score}`, detail: `${why}. Channel quarantined for 5 minutes.` });
+    void notify({ kind: "quarantine", summary: "Open channel quarantined", detail: why });
     store.update(entry.id, {
       verdict: "IGNORED", code: "NOT_SEALED",
       reason: `Blocked before the model (score ${ins.score}): ${why}. The channel is quarantined for 5 minutes (until ${new Date(q.until).toLocaleTimeString()}); signed orders still work.`,
