@@ -25,7 +25,7 @@ pm2 save
 crontab -l | { cat; echo '@reboot sleep 25 && pm2 resurrect'; } | crontab -
 ```
 
-In this deployment the agent answers on **`https://sealed-agent.paywiththence.cv`** through a named Cloudflare tunnel:
+In this deployment the agent answers on **`https://sealed-agent.paywiththence.cv`** and the console on **`https://sealed-orders.vercel.app`**, through a named Cloudflare tunnel:
 
 ```bash
 cloudflared tunnel login                                    # once, choose the zone in the browser
