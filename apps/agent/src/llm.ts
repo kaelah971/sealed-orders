@@ -67,7 +67,7 @@ Rules: the recipient must be an explicit qor1... address in the sentence; never 
 "qor" is a number in QOR, at most 6 decimals. If the sentence is not a payment order, set ok=false and explain in reason.`;
 
 const QOR_ADDR = /qor1[02-9ac-hj-np-z]{38,58}/;
-const AMOUNT = /(\d+(?:\.\d{1,6})?)\s*qor/i;
+const AMOUNT = /(\d+(?:\.\d{1,6})?)\s*qor\b/i;
 
 export async function draftOrder(text: string): Promise<DraftResult> {
   const base = process.env.LLM_BASE_URL, key = process.env.LLM_API_KEY, model = process.env.LLM_MODEL;
@@ -115,7 +115,8 @@ function validateDraft(out: any, by: "model" | "rules"): DraftResult {
 export function draftFromRules(text: string): DraftResult {
   const to = text.match(QOR_ADDR)?.[0];
   const qor = text.match(AMOUNT)?.[1];
-  if (!to || !qor) return { ok: false, reason: "need an explicit qor1… address and an amount in QOR", by: "rules" };
+  if (!to || !qor || Number(qor) <= 0) return { ok: false, reason: "need an explicit qor1… address and an amount in QOR", by: "rules" };
   const memo = text.replace(QOR_ADDR, "").replace(AMOUNT, "").replace(/\s+/g, " ").trim().slice(0, 120);
   return { ok: true, to, qor, memo, by: "rules" };
 }
+
