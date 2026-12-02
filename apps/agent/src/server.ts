@@ -59,7 +59,7 @@ app.get("/status", async () => {
 });
 
 app.post<{ Body: { envelope: string } }>("/inbox", async (req) => {
-  const r = await handleSealed(req.body?.envelope, "owner console");
+  const r = await handleSealed(req.body?.envelope, "inbox");
   if (r.verdict === "EXECUTED") rememberGenuine(req.body.envelope);
   return r;
 });
