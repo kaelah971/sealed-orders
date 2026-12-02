@@ -130,6 +130,13 @@ app.post<{ Body: { address: string; label: string } }>("/payees", async (req) =>
   return store.payees();
 });
 
+app.delete<{ Body: { address: string } }>("/payees", async (req) => {
+  const address = String(req.body?.address ?? "");
+  if (!/^qor1[02-9ac-hj-np-z]{38,58}$/.test(address)) return { error: "bad address" };
+  store.removePayee(address);
+  return store.payees();
+});
+
 app.get("/log", async () => store.recent(200));
 
 // A transaction as the testnet sees it. The public explorer defaults to mainnet,

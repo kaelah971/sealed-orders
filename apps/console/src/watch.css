@@ -46,3 +46,12 @@
 .nav .nav-connect:hover { background: #1a1d17; }
 .banner.warn { background: rgba(245, 196, 81, .08); border: 1px solid rgba(245, 196, 81, .28); color: #f7d68a; }
 .banner.warn a { color: #f5c451; }
+.payees { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.payees li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; border-top: 1px solid #1b1f23; padding-top: 6px; font-size: 12px; }
+.payees li:first-child { border-top: 0; padding-top: 0; }
+.payees li div { display: flex; flex-direction: column; gap: 2px; }
+.payees li span { color: #7d8792; }
+.payees button.link { background: none; border: 0; color: var(--bad); font-size: 12px; cursor: pointer; padding: 0; }
+.payee-add { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 6px; }
+.payee-add input { min-width: 0; }
+@media (max-width: 560px) { .payee-add { grid-template-columns: 1fr; } }

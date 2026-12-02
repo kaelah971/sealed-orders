@@ -85,6 +85,7 @@ export function App(): JSX.Element {
         </section>
         <section className="col col-b">
           <TownSquare disabled={!!busy} onPost={(author, text) => run("Posting to the open channel…", () => api("/square", { author, text }))} />
+          <PayeeBook status={status} disabled={!!busy} refresh={refresh} onChange={(v) => setStatus((s) => (s ? { ...s, payees: v } : s))} />
           <AttackLab disabled={!!busy} canOverspend={isOwner}
             onAttack={(k) => run(`Running attack: ${k}…`, () => api(`/attack/${k}`, {}))}
             onOverspend={() => run("Owner-signed order above the chain limit…", () => sendOrder(payAction(status!.payees[0]?.address ?? status!.agent, "50", "over the limit", true)))} />
@@ -241,6 +242,44 @@ function Receipts({ view }: { view: LedgerView | null }) {
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+function PayeeBook({ status, disabled, refresh, onChange }: { status: Status | null; disabled: boolean; refresh: () => void; onChange: (v: Status["payees"]) => void }) {
+  const [addr, setAddr] = useState("");
+  const [label, setLabel] = useState("");
+  const list = status?.payees ?? [];
+
+  async function add() {
+    if (!addr.trim()) return;
+    const r = await api<Status["payees"]>("/payees", { address: addr.trim(), label: label.trim() }).catch(() => null);
+    if (r) { onChange(r); setAddr(""); setLabel(""); } else refresh();
+  }
+  async function remove(address: string) {
+    const r = await fetch("/agent/payees", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ address }) })
+      .then((x) => x.json()).catch(() => null);
+    if (Array.isArray(r)) onChange(r); else refresh();
+  }
+
+  return (
+    <div className="card">
+      <h2>Payee book</h2>
+      <p className="hint">Addresses you've already checked. A signed order to anyone else has to say "new payee" explicitly.</p>
+      {list.length === 0 && <p className="hint">No saved payees yet.</p>}
+      <ul className="payees">
+        {list.map((p) => (
+          <li key={p.address}>
+            <div><code>{p.address.slice(0, 12)}…{p.address.slice(-6)}</code><span>{p.label || "no label"}</span></div>
+            <button className="link" disabled={disabled} onClick={() => remove(p.address)} aria-label={`Remove ${p.label || p.address}`}>remove</button>
+          </li>
+        ))}
+      </ul>
+      <div className="payee-add">
+        <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="qor1…" aria-label="Payee address" spellCheck={false} />
+        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="label" aria-label="Payee label" />
+        <button className="btn" disabled={disabled || !addr.trim()} onClick={add}>Add</button>
+      </div>
     </div>
   );
 }

@@ -62,6 +62,10 @@ export const store = {
   addPayee(address: string, label: string) {
     if (!state.payees.some((p) => p.address === address)) { state.payees.push({ address, label }); save(); }
   },
+  removePayee(address: string) {
+    state.payees = state.payees.filter((p) => p.address !== address);
+    save();
+  },
   log(e: Omit<LogEntry, "id" | "ts">): LogEntry {
     const entry: LogEntry = { id: state.nextLogId++, ts: Date.now(), ...e };
     state.log.push(entry);
