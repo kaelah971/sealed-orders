@@ -277,7 +277,7 @@ npm test
         Tests  31 passed (31)
 ```
 
-Then the contract suite, which needs testnet gas:
+Then the contract suite, which needs testnet gas and a funded sandbox treasury (`apps/agent-demo/.env`):
 
 ```bash
 npm run test:chain -w apps/agent
