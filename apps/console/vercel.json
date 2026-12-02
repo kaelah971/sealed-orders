@@ -1,6 +1,6 @@
 {
   "rewrites": [
     { "source": "/lcd/:path*", "destination": "https://api-testnet.qore.host/:path*" },
-    { "source": "/agent/:path*", "destination": "https://centers-mistress-engine-person.trycloudflare.com/:path*" }
+    { "source": "/agent/:path*", "destination": "https://sealed-agent.paywiththence.cv/:path*" }
   ]
 }

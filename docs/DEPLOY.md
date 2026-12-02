@@ -25,7 +25,21 @@ pm2 save
 crontab -l | { cat; echo '@reboot sleep 25 && pm2 resurrect'; } | crontab -
 ```
 
-The quick tunnel prints a random `https://….trycloudflare.com` URL. For a stable hostname, authorise the zone once (`cloudflared tunnel login`), then `cloudflared tunnel create sealed-agent`, `cloudflared tunnel route dns sealed-agent sealed-agent.example.com`, and run that tunnel instead.
+In this deployment the agent answers on **`https://sealed-agent.paywiththence.cv`** through a named Cloudflare tunnel:
+
+```bash
+cloudflared tunnel login                                    # once, choose the zone in the browser
+cloudflared tunnel create sealed-agent                      # writes <uuid>.json
+cloudflared tunnel route dns sealed-agent sealed-agent.paywiththence.cv
+# ~/.cloudflared/config.yml
+#   tunnel: <uuid>
+#   credentials-file: /home/<user>/.cloudflared/<uuid>.json
+#   ingress:
+#     - service: http://127.0.0.1:8787
+pm2 start cloudflared --name sealed-orders-tunnel -- tunnel --config ~/.cloudflared/config.yml run
+```
+
+A named tunnel keeps its hostname across restarts and reboots, and needs no inbound port or root access.
 
 Console to Vercel:
 
