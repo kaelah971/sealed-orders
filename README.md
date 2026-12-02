@@ -226,7 +226,7 @@ Every row below was actually run, on testnet, against the deployed code.
 
 ### The public audit
 
-A scripted audit ran **35 checks** against the deployed site, not against a local build: every page, every endpoint's shape, the error paths, the sandbox, the chain reads, and the wiring between them.
+A scripted audit ran **35 checks** against the deployed site, not against a local build: every page, every endpoint's shape, the error paths, the sandbox, the chain reads, and the wiring between them. It is in the repo — `npm run audit` — so anyone can re-run it.
 
 | Group | Checks | Result |
 |---|---|---|

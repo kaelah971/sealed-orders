@@ -10,6 +10,7 @@
   "scripts": {
     "dev:agent": "npm run dev -w apps/agent",
     "dev:console": "npm run dev -w apps/console",
-    "test": "npm test -w packages/protocol && npm test -w apps/agent"
+    "test": "npm test -w packages/protocol && npm test -w apps/agent",
+    "audit": "node scripts/audit.mjs"
   }
 }
