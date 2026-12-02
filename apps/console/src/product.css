@@ -80,7 +80,7 @@ body::before {
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .bigstat { background: #0d0f11; border: 1px solid #202429; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 5px; }
 .bigstat .k { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: #6f7882; }
-.bigstat .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bigstat .v { font-size: clamp(18px, 2vw, 22px); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bigstat .v.mono { font-size: 15px; font-family: Consolas, ui-monospace, monospace; }
 .bigstat .sub { font-size: 12px; color: #7d8792; }
 

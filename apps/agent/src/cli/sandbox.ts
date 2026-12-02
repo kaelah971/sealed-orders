@@ -105,6 +105,14 @@ if (!ownerStatus.registered) {
   console.log("owner ML-DSA-87:", EXPLORER_TX + tx.hash);
 } else console.log("owner ML-DSA-87: already registered");
 
+// 2b. the sandbox relayer needs its own ML-DSA-87 key before it can relay anything
+const gasStatus: any = await fetchPqcStatus({ rest: REST, address: demoGas.cosmos } as any).catch(() => ({ registered: false }));
+if (!gasStatus.registered) {
+  const pop = signProofOfPossession({ chainId: CHAIN_ID, account: demoGas.cosmos, keypair: demoGas.pqc } as any);
+  const res: any = await broadcastSdk(demoGas, [buildRegisterPqcKeyMsg(demoGas.cosmos, { pqcKeypair: demoGas.pqc, proofOfPossession: pop } as any)], "sandbox relayer pqc", "classical");
+  console.log(res.code === 0 ? "sandbox relayer ML-DSA-87 registered" : `relayer pq REFUSED ${String(res.rawLog).slice(0, 140)}`);
+} else console.log("sandbox relayer ML-DSA-87: already registered");
+
 // 3. sandbox agent: ML-DSA-87, then ML-KEM-1024 + recipient card
 const agentStatus: any = await fetchPqKeyStatus({ rest: REST, address: agentAddress } as any).catch(() => ({ registered: false }));
 const agentIdentity: any = { mnemonic: agentMnemonic, classical: agentClassical, pq: agentPq, address: agentAddress, kemIndex: 0, sealKeys: (i = 0) => deriveSealKeys({ mnemonic: agentMnemonic, index: i }) };
