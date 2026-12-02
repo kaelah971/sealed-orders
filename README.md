@@ -226,7 +226,7 @@ Every row below was actually run, on testnet, against the deployed code.
 
 ### The public audit
 
-A scripted audit ran **35 checks** against the deployed site, not against a local build: every page, every endpoint's shape, the error paths, the sandbox, the chain reads, and the wiring between them. It is in the repo — `npm run audit` — so anyone can re-run it.
+A scripted audit ran **35 checks** against the deployed site, not against a local build: every page, every endpoint's shape, the error paths, the sandbox, the chain reads, and the wiring between them. It is in the repo — `npm run audit` — and it is idempotent: two consecutive runs both return 35/35, because the quarantine checks accept either a fresh block or an already-quarantined channel.
 
 | Group | Checks | Result |
 |---|---|---|
@@ -270,11 +270,11 @@ npm test
  ✓ packages/protocol/src/index.test.ts   ( 6 tests)   7ms
  ✓ apps/agent/src/inspect.test.ts        ( 7 tests)  29ms
  ✓ apps/agent/src/llm.test.ts            ( 3 tests)  11ms
- ✓ apps/agent/src/ratelimit.test.ts      ( 4 tests)  53ms
+ ✓ apps/agent/src/ratelimit.test.ts      ( 5 tests)  53ms
  ✓ apps/agent/src/pipeline.test.ts       ( 7 tests) 171ms
  ✓ apps/agent/src/alerts.test.ts         ( 3 tests)  48ms
    Test Files  6 passed (6)
-        Tests  30 passed (30)
+        Tests  31 passed (31)
 ```
 
 Then the contract suite, which needs testnet gas:
@@ -285,7 +285,7 @@ npm run test:chain -w apps/agent
    Tests  5 passed (5)
 ```
 
-**35 tests in total.**
+**36 tests in total.**
 
 What the protocol tests cover (the parts that must never drift, because a signature depends on them):
 
