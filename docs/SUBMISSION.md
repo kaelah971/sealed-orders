@@ -8,6 +8,7 @@ Everything the project page needs, in the order the site asks for it. Deadline: 
 |---|---|
 | Repo | https://github.com/kaelah971/sealed-orders |
 | Cover | [`docs/cover.png`](cover.png) — 1600×900, 16:9, PNG |
+| Live demo (no wallet) | https://sealed-orders.vercel.app/demo |
 | Video | _(add the unlisted YouTube link here once recorded)_ |
 | Site | https://build.qorechain.io/projects/new |
 
@@ -54,6 +55,10 @@ Agents are being handed wallets. Two things break the usual design.
 2) "Signed" today means ECDSA. A signature a quantum computer can forge later is not an authorisation.
 
 Sealed Orders splits those powers. The reading model (DeepSeek, or any OpenAI-compatible model) has no tool that can sign or pay. Money moves only from an envelope encrypted to the agent with ML-KEM-1024 and signed by the owner's ML-DSA-87 + secp256k1 key — and even then the chain's spending rule is the last word.
+
+Try it without a wallet
+- /demo runs a second, isolated agent with its own owner key, treasury, ledger and limits. One click sends a real sealed order; four more run the attacks. Every action is a testnet transaction you can open on the explorer.
+- /console is the owner's surface, where the wallet signs instead.
 
 How it works
 - Owner composes an order in the console, signs it in QoreX (keys never leave the wallet), and seals it to the agent's on-chain ML-KEM key.

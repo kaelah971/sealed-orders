@@ -83,7 +83,7 @@ export function Demo() {
                 </button>
               ))}
             </div>
-            {refusals.slice(-4).reverse().map((e) => <Result key={e.id} e={e} compact />)}
+            {dedupe(refusals).slice(0, 4).map((e) => <Result key={e.id} e={e} compact />)}
           </section>
         </div>
 
@@ -128,6 +128,19 @@ export function Demo() {
       </div>
     </div>
   );
+}
+
+/** One example per refusal code, newest first — the log keeps the full history. */
+function dedupe(entries: LogEntry[]): LogEntry[] {
+  const seen = new Set<string>();
+  const out: LogEntry[] = [];
+  for (const e of entries.slice().reverse()) {
+    const key = e.code ?? e.verdict;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(e);
+  }
+  return out;
 }
 
 function Result({ e, note, compact }: { e: LogEntry; note?: string; compact?: boolean }) {

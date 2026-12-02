@@ -138,9 +138,15 @@ Open the console, connect QoreX (testnet), send an order. Then open the attack l
 
 Optional: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` in `apps/agent/.env` enable the model reader (DeepSeek: `https://api.deepseek.com`, `deepseek-chat`). Without a key the agent falls back to deterministic rules — the security properties are identical.
 
-## Live demo
+## Live product
 
-The console runs on Vercel (free Hobby plan) and the agent on a small Ubuntu VPS, under pm2, behind a Cloudflare tunnel: <https://sealed-orders.vercel.app>. Both are testnet-only deployments. Vercel proxies `/lcd` to the chain REST API and `/agent` to the agent, so the browser stays same-origin. See [docs/DEPLOY.md](docs/DEPLOY.md).
+| | |
+|---|---|
+| **Landing** | https://sealed-orders.vercel.app |
+| **Demo — no wallet needed** | https://sealed-orders.vercel.app/demo — sends a real sealed order and the four attacks against an isolated sandbox agent with its own owner key, treasury and ledger |
+| **Owner console** | https://sealed-orders.vercel.app/console — sign with your own QoreX wallet |
+
+Two agents run on a small Ubuntu VPS under pm2 behind a Cloudflare tunnel; Vercel serves the console and proxies `/lcd` (chain REST), `/agent` (the real agent) and `/demo-agent` (the sandbox), so the browser stays same-origin. The sandbox exists so a judge can run the whole pipeline without installing an extension, and it is deliberately separate: its own owner, treasury, ledger, log and limits. Testnet only. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Honest scope
 
