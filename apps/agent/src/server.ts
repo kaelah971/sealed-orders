@@ -3,7 +3,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fetchAuthenticators, fetchSpendingRules } from "@qorechain/sdk";
+import { fetchAuthenticators, fetchEvmWindow, fetchSpendingRules } from "@qorechain/sdk";
 import { toHex } from "@qorechain/qoresign";
 import { fetchKemKey } from "@qorechain/qoreseal/network";
 import { fmtQor } from "@sealed-orders/protocol";
@@ -12,6 +12,7 @@ import { handleSealed, ownerAddress } from "./pipeline.js";
 import { readOpenMessage } from "./llm.js";
 import { onLog, store } from "./store.js";
 import { registerAttacks, rememberGenuine } from "./attacks.js";
+import { ledger } from "./evm/ledger.js";
 
 const app = Fastify({ logger: false, bodyLimit: 256 * 1024 });
 await app.register(cors, { origin: true });
@@ -24,12 +25,13 @@ app.get("/card", async (_req, reply) => {
 
 app.get("/status", async () => {
   const id = identity(), t = await treasuryAccount(), k = agentKey();
-  const [kem, rules, auths, tBal, idBal] = await Promise.all([
+  const [kem, rules, auths, tBal, idBal, win] = await Promise.all([
     fetchKemKey({ rest: REST, address: id.address } as any),
     fetchSpendingRules({ rest: REST, address: t.cosmos } as any).catch(() => ({ rules: [] })),
     fetchAuthenticators({ rest: REST, address: t.cosmos } as any).catch(() => []),
     balance(t.cosmos),
     balance(id.address),
+    fetchEvmWindow({ rest: REST, address: t.cosmos } as any).catch(() => null),
   ]);
   const me = (auths as any[]).find((a) => a.pubkeyHex?.toLowerCase() === toHex(k.pk));
   const rule = (rules as any).rules?.find((r: any) => r.id === "agent") ?? (rules as any).rules?.[0];
@@ -45,6 +47,8 @@ app.get("/status", async () => {
     paused: store.isPaused(),
     nextNonce: process.env.OWNER_ADDRESS ? store.lastNonce(ownerAddress()) + 1 : 1,
     payees: store.payees(),
+    ledger: ledger()?.address ?? null,
+    evmWindow: win && (win as any).live ? { txs: Number((win as any).remainingTxs), blocks: Number((win as any).remainingBlocks) } : null,
   };
 });
 

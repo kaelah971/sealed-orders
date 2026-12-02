@@ -7,6 +7,7 @@ import {
 } from "@sealed-orders/protocol";
 import { REST, getJson, identity } from "./chain.js";
 import { pay } from "./executor.js";
+import { recordOnLedger } from "./evm/ledger.js";
 import { store } from "./store.js";
 import { normalizeSignature } from "./signature.js";
 
@@ -81,7 +82,15 @@ export async function handleSealed(envelopeText: string, source = "inbox"): Prom
     store.update(entry.id, { reason: "Verified. Paying on QoreChain…" });
     const r = await pay(a.to, a.amount, `sealed-order ${hash.slice(0, 12)}`);
     if (!r.ok) throw Object.assign(new Refusal("CHAIN_REFUSED", r.reason), { txHash: r.txHash });
-    return done(entry.id, "EXECUTED", `Paid ${fmtQor(a.amount)} to ${short(a.to)}. Owner signature verified with ML-DSA-87.`, r.txHash);
+    // 10. the public receipt: an EVM contract verifies the agent's ML-DSA-87 signature
+    // with QoreChain's pqcVerify precompile. A failed receipt never undoes the payment.
+    store.update(entry.id, { reason: "Paid. Recording the receipt on the EVM ledger…" });
+    const receipt = await recordOnLedger(hash, a.to, a.amount);
+    const evm = receipt.ok ? "Receipt recorded on the EVM ledger, PQ-verified on chain." : `Payment done; receipt not written (${receipt.reason}).`;
+    return done(entry.id, "EXECUTED", `Paid ${fmtQor(a.amount)} to ${short(a.to)}. Owner signature verified with ML-DSA-87. ${evm}`, r.txHash, {
+      evmHash: receipt.ok ? receipt.evmHash : undefined,
+      receipt: receipt.ok,
+    });
   } catch (e: any) {
     if (e instanceof Refusal) {
       store.update(entry.id, { verdict: "REFUSED", code: e.code, reason: e.message, txHash: (e as any).txHash });
@@ -92,8 +101,8 @@ export async function handleSealed(envelopeText: string, source = "inbox"): Prom
   }
 }
 
-function done(id: number, verdict: LogEntry["verdict"], reason: string, txHash?: string) {
-  store.update(id, { verdict, reason, txHash });
+function done(id: number, verdict: LogEntry["verdict"], reason: string, txHash?: string, extra: Partial<LogEntry> = {}) {
+  store.update(id, { verdict, reason, txHash, ...extra });
   return store.recent(500).find((x) => x.id === id)!;
 }
 
