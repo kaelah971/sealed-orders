@@ -13,14 +13,9 @@ import { handleSealed } from "./pipeline.js";
 import { rememberGenuine } from "./attacks.js";
 import { store } from "./store.js";
 
-const hits = new Map<string, number[]>();
-function limited(ip: string, max = 6, windowMs = 60_000): boolean {
-  const now = Date.now();
-  const arr = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
-  arr.push(now);
-  hits.set(ip, arr);
-  return arr.length > max;
-}
+import { makeLimiter } from "./ratelimit.js";
+const orders = makeLimiter(6);
+const limited = (req: FastifyRequest) => orders.hit(req);
 
 export function demoEnabled(): boolean {
   return process.env.DEMO_MODE === "true" && Boolean(process.env.DEMO_OWNER_MNEMONIC);
@@ -74,7 +69,7 @@ export function registerDemo(app: FastifyInstance) {
 
   app.post("/demo/order", async (req: FastifyRequest, reply: FastifyReply) => {
     if (!demoEnabled()) return reply.code(404).send({ error: "sandbox is not enabled on this deployment" });
-    if (limited(req.ip)) return reply.code(429).send({ error: "slow down: the sandbox allows 6 orders a minute" });
+    if (limited(req)) return reply.code(429).send({ error: "slow down: the sandbox allows 6 orders a minute" });
     try {
       return await runDemoOrder();
     } catch (e: any) {

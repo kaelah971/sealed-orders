@@ -62,33 +62,29 @@ app.post<{ Body: { envelope: string } }>("/inbox", async (req) => {
   return r;
 });
 
-// Small in-memory limiter: the demo agent is public, so the endpoints that cost an LLM call
-// or a sealing operation are capped per IP. Payments stay uncapped: only signed orders get through.
-const hits = new Map<string, number[]>();
-function limited(ip: string, max: number, windowMs = 60_000): boolean {
-  const now = Date.now();
-  const arr = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
-  arr.push(now);
-  hits.set(ip, arr);
-  return arr.length > max;
-}
+// The demo agent is public, so the endpoints that cost an LLM call or a sealing
+// operation are capped per client. Payments stay uncapped: only signed orders get through.
+import { makeLimiter } from "./ratelimit.js";
+const limiter = makeLimiter(12);
+const inspectLimiter = makeLimiter(20);
+const limited = (req: any, max = 12) => (max === 20 ? inspectLimiter : limiter).hit(req);
 
 // Owner-side drafting: the model proposes the fields of an order; the owner still
 // signs it in QoreX. Nothing here can sign, seal or pay.
 app.post<{ Body: { text: string } }>("/draft", async (req, reply) => {
-  if (limited(req.ip, 12)) return reply.code(429).send({ error: "slow down: drafting is rate limited" });
+  if (limited(req)) return reply.code(429).send({ error: "slow down: drafting is rate limited" });
   const text = String(req.body?.text ?? "").slice(0, 500);
   if (!text.trim()) return reply.code(400).send({ error: "say what to pay, e.g. \"pay 2 QOR to qor1… for design work\"" });
   return draftOrder(text);
 });
 
 app.post<{ Body: { text: string } }>("/inspect", async (req, reply) => {
-  if (limited(req.ip, 20)) return reply.code(429).send({ error: "slow down: inspection is rate limited" });
+  if (limited(req, 20)) return reply.code(429).send({ error: "slow down: inspection is rate limited" });
   return inspect(String(req.body?.text ?? "").slice(0, 4000));
 });
 
 app.post<{ Body: { author?: string; text: string } }>("/square", async (req, reply) => {
-  if (limited(req.ip, 12)) return reply.code(429).send({ error: "slow down: this channel is rate limited" });
+  if (limited(req)) return reply.code(429).send({ error: "slow down: this channel is rate limited" });
   const q = store.quarantineState();
   if (q) return reply.code(423).send({ error: `the channel is quarantined until ${new Date(q.until).toISOString()}: ${q.reason}`, quarantine: q });
   const author = (req.body?.author || "anonymous").slice(0, 40);

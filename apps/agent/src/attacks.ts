@@ -12,15 +12,10 @@ import { REST, identity } from "./chain.js";
 import { handleSealed, ownerAddress } from "./pipeline.js";
 import type { FastifyRequest, FastifyReply } from "fastify";
 
-const hits = new Map<string, number[]>();
+import { makeLimiter } from "./ratelimit.js";
 /** The attack routes are public (they are the demo); cap the work a stranger can trigger. */
-function limited(req: FastifyRequest): boolean {
-  const now = Date.now();
-  const arr = (hits.get(req.ip) ?? []).filter((t) => now - t < 60_000);
-  arr.push(now);
-  hits.set(req.ip, arr);
-  return arr.length > 6;
-}
+const attacks = makeLimiter(6);
+const limited = (req: FastifyRequest) => attacks.hit(req);
 import { store } from "./store.js";
 
 let lastGenuine: string | null = null;
