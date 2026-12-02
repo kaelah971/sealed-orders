@@ -13,6 +13,7 @@ import { draftOrder, readOpenMessage } from "./llm.js";
 import { onLog, store } from "./store.js";
 import { registerAttacks, rememberGenuine } from "./attacks.js";
 import { ledger, readLedger } from "./evm/ledger.js";
+import { demoEnabled, registerDemo } from "./demo.js";
 
 const app = Fastify({ logger: false, bodyLimit: 256 * 1024 });
 await app.register(cors, { origin: true });
@@ -125,6 +126,7 @@ app.get("/events", (req, reply) => {
 });
 
 registerAttacks(app);
+if (demoEnabled()) registerDemo(app);
 
 const port = Number(process.env.PORT ?? 8787);
 await app.listen({ port, host: "0.0.0.0" });

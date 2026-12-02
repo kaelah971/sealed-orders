@@ -15,3 +15,4 @@ apps/agent/data/
 .shots/
 .vercel
 vdeploy/
+apps/agent-demo/
