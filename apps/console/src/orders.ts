@@ -4,6 +4,16 @@ import { envelopeToText } from "@qorechain/qoreseal";
 import { sealToAddresses } from "@qorechain/qoreseal/network";
 import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type LogEntry, type Order } from "@sealed-orders/protocol";
 
+
+/** crypto.randomUUID needs a secure context; serve the console over plain HTTP (LAN, an IP)
+ * and it is missing, so fall back to getRandomValues, which every context has. */
+function randomId(): string {
+  const uuid = (crypto as any).randomUUID?.();
+  if (uuid) return uuid.replace(/-/g, "").slice(0, 26);
+  const b = crypto.getRandomValues(new Uint8Array(13));
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 export const REST = "/lcd";
 export const AGENT = "/agent";
 
@@ -69,7 +79,7 @@ export function buildOrder(p: { owner: string; agent: string; nonce: number; act
   return {
     v: 1, type: "sealed-orders/order", chainId: CHAIN_ID,
     owner: p.owner, agent: p.agent,
-    id: crypto.randomUUID().replace(/-/g, "").slice(0, 26),
+    id: randomId(),
     nonce: p.nonce, issuedAt: now, expiresAt: now + (p.ttlSec ?? 300),
     action: p.action,
   };
