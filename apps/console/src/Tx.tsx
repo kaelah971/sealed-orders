@@ -23,7 +23,8 @@ export function Tx() {
 
   const failed = tx?.events?.some((e) => e.type === "abstractaccount_execution_failed");
   const verified = tx?.events?.some((e) => e.type === "pqc_hybrid_verify");
-  const paid = tx?.events?.find((e) => e.type === "transfer");
+  // the payment transfers carry msg_index; the fee transfer to the collector does not
+  const transfers = (tx?.events ?? []).filter((e) => e.type === "transfer" && e.attrs.some((a) => a.k === "msg_index"));
 
   return (
     <div className="landing">
@@ -58,12 +59,12 @@ export function Tx() {
                   {tx.events.find((e) => e.type === "abstractaccount_execution_failed")?.attrs.find((a) => a.k === "reason")?.v}
                 </p>
               )}
-              {paid && (
-                <p className="tx-transfer">
-                  {(Number(paid.attrs.find((a) => a.k === "amount")?.v.replace("uqor", "") ?? 0) / 1e6).toFixed(2)} QOR
-                  → <code>{paid.attrs.find((a) => a.k === "recipient")?.v}</code>
+              {transfers.map((t, i) => (
+                <p className="tx-transfer" key={i}>
+                  {(Number((t.attrs.find((a) => a.k === "amount")?.v ?? "0").replace("uqor", "")) / 1e6).toFixed(2)} QOR
+                  → <code>{t.attrs.find((a) => a.k === "recipient")?.v}</code>
                 </p>
-              )}
+              ))}
             </div>
 
             <div className="panel">
