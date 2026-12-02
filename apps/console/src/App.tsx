@@ -51,6 +51,7 @@ export function App(): JSX.Element {
     <div className="app">
       <header className="top">
         <div className="brand">
+          <a href="/" className="back" title="Home">←</a>
           <span className="seal" aria-hidden>◆</span>
           <div>
             <h1>Sealed Orders</h1>

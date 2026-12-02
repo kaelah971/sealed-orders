@@ -73,3 +73,4 @@ button.danger { background: #3a1417; border-color: #6b2027; color: #ffc9c9; }
 .receipts li span { color: var(--good); font-variant-numeric: tabular-nums; }
 .receipts li .to { color: var(--muted); }
 .receipts li time { margin-left: auto; }
+

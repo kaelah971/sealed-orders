@@ -10,6 +10,7 @@ import { sealToAddresses } from "@qorechain/qoreseal/network";
 import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type Order } from "@sealed-orders/protocol";
 import { REST, identity } from "./chain.js";
 import { handleSealed } from "./pipeline.js";
+import { rememberGenuine } from "./attacks.js";
 import { store } from "./store.js";
 
 const hits = new Map<string, number[]>();
@@ -55,7 +56,11 @@ export async function runDemoOrder(): Promise<ReturnType<typeof handleSealed> ex
     action: { kind: "pay", to: o.address, amount: toUqor("0.2"), denom: "uqor", memo: "sandbox demo order", newPayee: true },
   };
   const signature = signMessage({ chainId: CHAIN_ID, signer: o.address, data: signedText(order), classicalKey: o.classical as any, pqKey: { secretKey: o.pq.secretKey } as any });
-  return handleSealed(await seal(order, signature), "judge demo (sandbox owner)") as any;
+  const envelope = await seal(order, signature);
+  const entry: any = await handleSealed(envelope, "judge demo (sandbox owner)");
+  // so the replay and tamper buttons can reuse this genuine envelope
+  if (entry?.verdict === "EXECUTED") rememberGenuine(envelope);
+  return entry;
 }
 
 export function registerDemo(app: FastifyInstance) {

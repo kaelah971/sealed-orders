@@ -17,6 +17,7 @@ function randomId(): string {
 
 export const REST = "/lcd";
 export const AGENT = "/agent";
+export const DEMO_AGENT = "/demo-agent";
 
 declare global {
   interface Window { qorex?: any }
@@ -62,8 +63,8 @@ async function signArbitrary(chainId: string, signer: string, data: string): Pro
   );
 }
 
-export async function api<T = any>(path: string, body?: unknown): Promise<T> {
-  const r = await fetch(`${AGENT}${path}`, body === undefined ? undefined : {
+export async function api<T = any>(path: string, body?: unknown, base = AGENT): Promise<T> {
+  const r = await fetch(`${base}${path}`, body === undefined ? undefined : {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
@@ -117,3 +118,5 @@ export async function signSealSend(order: Order, onStep: (s: string) => void): P
   onStep("Delivering sealed envelope…");
   return api<LogEntry>("/inbox", { envelope: envelopeToText(env) });
 }
+
+export const demoApi = <T = any>(path: string, body?: unknown) => api<T>(path, body, DEMO_AGENT);

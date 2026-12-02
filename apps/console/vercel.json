@@ -1,6 +1,24 @@
 {
   "rewrites": [
-    { "source": "/lcd/:path*", "destination": "https://api-testnet.qore.host/:path*" },
-    { "source": "/agent/:path*", "destination": "https://sealed-agent.paywiththence.cv/:path*" }
+    {
+      "source": "/lcd/:path*",
+      "destination": "https://api-testnet.qore.host/:path*"
+    },
+    {
+      "source": "/agent/:path*",
+      "destination": "https://sealed-agent.paywiththence.cv/:path*"
+    },
+    {
+      "source": "/demo-agent/:path*",
+      "destination": "https://sealed-agent.paywiththence.cv/demo-agent/:path*"
+    },
+    {
+      "source": "/demo",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/console",
+      "destination": "/index.html"
+    }
   ]
 }
