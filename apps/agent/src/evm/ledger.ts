@@ -77,3 +77,23 @@ function findEvmHash(res: any): string | undefined {
   }
   return undefined;
 }
+
+// ---------------------------------------------------------------------------
+// Read side: the console shows what the chain holds, not what the agent claims.
+
+export interface LedgerEntry { orderHash: string; payee: string; amount: string; at: number }
+
+export async function readLedger(limit = 12): Promise<{ address: string; count: number; entries: LedgerEntry[] } | null> {
+  const l = ledger();
+  if (!l) return null;
+  const { createPublicClient, http } = await import("viem");
+  const client = createPublicClient({ transport: http(process.env.QORE_EVM_RPC ?? "https://evm-testnet.qore.host") });
+  const count = Number(await client.readContract({ address: l.address, abi: LEDGER_ABI, functionName: "entryCount" }) as bigint);
+  const from = Math.max(0, count - limit);
+  const entries: LedgerEntry[] = [];
+  for (let i = count - 1; i >= from; i--) {
+    const e: any = await client.readContract({ address: l.address, abi: LEDGER_ABI, functionName: "entryAt", args: [BigInt(i)] });
+    entries.push({ orderHash: e.orderHash ?? e[0], payee: e.payee ?? e[1], amount: String(e.amount ?? e[2]), at: Number(e.at ?? e[3]) });
+  }
+  return { address: l.address, count, entries };
+}

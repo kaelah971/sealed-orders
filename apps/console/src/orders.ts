@@ -71,6 +71,12 @@ export async function api<T = any>(path: string, body?: unknown): Promise<T> {
   return j as T;
 }
 
+export interface LedgerView {
+  address: string | null;
+  count: number;
+  entries: { orderHash: string; payee: string; amount: string; at: number }[];
+}
+
 export interface Status {
   owner: string | null; agent: string; treasury: string; treasuryBalance: string; agentBalance: string;
   kemRegistered: boolean; paused: boolean; nextNonce: number;

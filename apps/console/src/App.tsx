@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { REFUSAL, type LogEntry } from "@sealed-orders/protocol";
-import { AGENT, api, buildOrder, connectQorex, payAction, signSealSend, type Status } from "./orders";
+import { AGENT, api, buildOrder, connectQorex, payAction, signSealSend, type LedgerView, type Status } from "./orders";
 
 const EXPLORER = "https://explore.qore.network/tx/";
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-6)}` : "—");
@@ -9,10 +9,12 @@ export function App(): JSX.Element {
   const [owner, setOwner] = useState<string | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
+  const [receipts, setReceipts] = useState<LedgerView | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const refresh = useCallback(() => api<Status>("/status").then(setStatus).catch((e) => setErr(e.message)), []);
+  const loadReceipts = useCallback(() => api<LedgerView>("/ledger").then(setReceipts).catch(() => {}), []);
 
   useEffect(() => {
     refresh();
@@ -25,8 +27,12 @@ export function App(): JSX.Element {
       setLog((l) => { const i = l.findIndex((x) => x.id === e.id); if (i < 0) return [...l, e]; const c = l.slice(); c[i] = e; return c; });
       if (e.verdict !== "INFO") refresh();
     };
+    loadReceipts();
     return () => { clearInterval(poll); es.close(); };
-  }, [refresh]);
+  }, [refresh, loadReceipts]);
+
+  // New log entries are the signal that the chain may have a new receipt.
+  useEffect(() => { if (log.length) loadReceipts(); }, [log.length, loadReceipts]);
 
   const isOwner = !!owner && owner === status?.owner;
 
@@ -81,6 +87,7 @@ export function App(): JSX.Element {
         </section>
         <section className="col col-c">
           <AgentLog log={log} />
+          <Receipts view={receipts} />
         </section>
       </main>
       <footer className="foot">
@@ -207,6 +214,28 @@ function AttackLab({ disabled, canOverspend, onAttack, onOverspend }: { disabled
         ))}
         <button disabled={disabled || !canOverspend} onClick={onOverspend}><strong>Over the limit</strong><span>A genuine owner order for 50 QOR. The chain says no.</span></button>
       </div>
+    </div>
+  );
+}
+
+function Receipts({ view }: { view: LedgerView | null }) {
+  if (!view?.address) return null;
+  const qor = (uqor: string) => (Number(uqor) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
+  return (
+    <div className="card receipts">
+      <h2>On-chain receipts <span className="live">{view.count} total</span></h2>
+      <p className="hint">Read from the EVM ledger, not from the agent: <a href={`https://explore.qore.network/address/${view.address}`} target="_blank" rel="noreferrer">{short(view.address)} ↗</a></p>
+      {view.entries.length === 0 && <p className="hint">No orders recorded yet.</p>}
+      <ol>
+        {view.entries.map((e) => (
+          <li key={e.orderHash}>
+            <code>{e.orderHash.slice(0, 10)}…</code>
+            <span>{qor(e.amount)} QOR</span>
+            <span className="to">{short(e.payee)}</span>
+            <time>{new Date(e.at * 1000).toLocaleTimeString()}</time>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

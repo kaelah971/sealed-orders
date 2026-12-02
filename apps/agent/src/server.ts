@@ -12,7 +12,7 @@ import { handleSealed, ownerAddress } from "./pipeline.js";
 import { draftOrder, readOpenMessage } from "./llm.js";
 import { onLog, store } from "./store.js";
 import { registerAttacks, rememberGenuine } from "./attacks.js";
-import { ledger } from "./evm/ledger.js";
+import { ledger, readLedger } from "./evm/ledger.js";
 
 const app = Fastify({ logger: false, bodyLimit: 256 * 1024 });
 await app.register(cors, { origin: true });
@@ -104,6 +104,12 @@ app.post<{ Body: { address: string; label: string } }>("/payees", async (req) =>
 });
 
 app.get("/log", async () => store.recent(200));
+
+// The receipts, read from the chain rather than from the agent's own store.
+app.get<{ Querystring: { n?: string } }>("/ledger", async (req) => {
+  const n = Math.min(50, Math.max(1, Number(req.query?.n ?? 12) || 12));
+  return (await readLedger(n)) ?? { address: null, count: 0, entries: [] };
+});
 
 app.get("/events", (req, reply) => {
   reply.raw.writeHead(200, {
