@@ -27,6 +27,25 @@
     {
       "source": "/watch",
       "destination": "/index.html"
+    },
+    {
+      "source": "/writ-demo-download",
+      "destination": "/writ-demo.mp4"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/writ-demo-download",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"writ-demo.mp4\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
   ]
 }
