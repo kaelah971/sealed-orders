@@ -117,8 +117,8 @@ def main():
     tracked(d, (x + 64 * S, 100 * S), "QORECHAIN DEVELOPER FEST  ·  BUILD BEFORE Q-DAY", font(15, "Semibold"), (198, 170, 90), 3)
     tracked(d, (x + 64 * S, 132 * S), "POST-QUANTUM AI AGENTS TRACK", font(13, "Semilight"), DIM, 3)
 
-    d.text((x, 186 * S), "SEALED", font=font(128, "Light Display"), fill=WHITE)
-    d.text((x, 314 * S), "ORDERS", font=font(128, "Semibold Display"), fill=GOLD)
+    d.text((x, 168 * S), "WRIT", font=font(186, "Semibold Display"), fill=WHITE)
+    d.line([x, 396 * S, x + 120 * S, 396 * S], fill=GOLD, width=4 * S)
 
     body = font(27, "Regular")
     lines = [
@@ -126,12 +126,12 @@ def main():
         "but only obeys orders sealed to it",
         "and signed by its owner's post-quantum key.",
     ]
-    y = 500 * S
+    y = 432 * S
     for i, t in enumerate(lines):
         d.text((x, y), t, font=body, fill=(176, 185, 196) if i < 2 else (232, 234, 237))
         y += 44 * S
 
-    cy = 690 * S
+    cy = 610 * S
     cf = font(17, "Semilight")
     cx = x
     for t in ("ML-KEM-1024 sealing", "ML-DSA-87 signatures", "on-chain spending limits"):
