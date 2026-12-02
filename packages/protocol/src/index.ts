@@ -99,6 +99,12 @@ export interface LogEntry {
   reason: string;
   orderHash?: string;
   txHash?: string;
+  /** Injection score (0-100) for a message on the open channel. */
+  score?: number;
+  /** Which detector rules fired, so the UI can explain the decision. */
+  signals?: { id: string; label: string; weight: number; start?: number; end?: number }[];
+  /** The counterfactual: what a defenceless agent would have paid. */
+  whatIf?: { to?: string; qor?: string };
   /** Hash of the EVM transaction that recorded the receipt, when one was written. */
   evmHash?: string;
   /** True once the on-chain receipt ledger accepted the order. */

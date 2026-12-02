@@ -1,6 +1,7 @@
 import "./styles.css";
 import "./product.css";
 import "./tx.css";
+import "./watch.css";
 import React from "react";
 import { createRoot } from "react-dom/client";
 

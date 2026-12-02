@@ -207,6 +207,16 @@ function Step({ n, t, children }: { n: string; t: string; children: React.ReactN
   );
 }
 
+function Height() {
+  const [h, setH] = useState<number | null>(null);
+  useEffect(() => {
+    const load = () => fetch("/lcd/cosmos/base/tendermint/v1beta1/blocks/latest")
+      .then((r) => r.json()).then((j) => setH(Number(j.block?.header?.height ?? 0) || null)).catch(() => {});
+    load(); const t = setInterval(load, 8000); return () => clearInterval(t);
+  }, []);
+  return <span className="height" title="Current testnet block height"><i />#{h ? h.toLocaleString("en-US") : "—"}</span>;
+}
+
 export function Nav() {
   return (
     <div className="nav">
@@ -216,12 +226,13 @@ export function Nav() {
       </a>
       <nav>
         <a href="/demo">Demo</a>
+        <a href="/watch">Watch</a>
         <a href="/console">Console</a>
         <a href="/#record">The record</a>
-        <a href="/#how">How it works</a>
       </nav>
+      <Height />
       <div className="actions">
-        <a className="solid" href="/demo">Try the demo</a>
+        <a className="solid" href="/console">Connect</a>
       </div>
     </div>
   );

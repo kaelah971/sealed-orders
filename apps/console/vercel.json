@@ -23,6 +23,10 @@
     {
       "source": "/tx/:path*",
       "destination": "/index.html"
+    },
+    {
+      "source": "/watch",
+      "destination": "/index.html"
     }
   ]
 }

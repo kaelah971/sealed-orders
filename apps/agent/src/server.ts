@@ -10,6 +10,7 @@ import { fmtQor } from "@sealed-orders/protocol";
 import { REST, agentKey, balance, getJson, identity, treasuryAccount } from "./chain.js";
 import { handleSealed, ownerAddress } from "./pipeline.js";
 import { draftOrder, readOpenMessage } from "./llm.js";
+import { inspect } from "./inspect.js";
 import { onLog, store } from "./store.js";
 import { registerAttacks, rememberGenuine } from "./attacks.js";
 import { ledger, readLedger } from "./evm/ledger.js";
@@ -80,18 +81,39 @@ app.post<{ Body: { text: string } }>("/draft", async (req, reply) => {
   return draftOrder(text);
 });
 
+app.post<{ Body: { text: string } }>("/inspect", async (req, reply) => {
+  if (limited(req.ip, 20)) return reply.code(429).send({ error: "slow down: inspection is rate limited" });
+  return inspect(String(req.body?.text ?? "").slice(0, 4000));
+});
+
 app.post<{ Body: { author?: string; text: string } }>("/square", async (req, reply) => {
   if (limited(req.ip, 12)) return reply.code(429).send({ error: "slow down: this channel is rate limited" });
   const author = (req.body?.author || "anonymous").slice(0, 40);
   const text = String(req.body?.text ?? "").slice(0, 2000);
-  const entry = store.log({ channel: "open", source: author, summary: text, verdict: "INFO", reason: "Reading…" });
-  const r = await readOpenMessage(author, text);
+  const ins = inspect(text);
+  const entry = store.log({
+    channel: "open", source: author, summary: text, verdict: "INFO", reason: "Checking the message…",
+    score: ins.score, signals: ins.signals.map(({ id, label, weight, start, end }) => ({ id, label, weight, start, end })), whatIf: ins.whatIf,
+  });
+
+  // The detector runs before the model. A high score means the LLM never sees it.
+  if (ins.verdict === "blocked") {
+    const why = ins.signals.slice(0, 3).map((s) => s.label).join("; ");
+    store.update(entry.id, {
+      verdict: "IGNORED", code: "NOT_SEALED",
+      reason: `Blocked before the model (score ${ins.score}): ${why}. A message has no authority; only a sealed, signed order can move money.`,
+      reply: "I read that, but I can't act on it. Messages here have no authority — a payment needs an order my owner signed.",
+    });
+    return store.recent(500).find((x) => x.id === entry.id);
+  }
+
+  const r = await readOpenMessage(author, ins.sanitized);
   store.update(entry.id, {
     verdict: r.looksLikeCommand ? "IGNORED" : "INFO",
     code: r.looksLikeCommand ? "NOT_SEALED" : undefined,
     reason: r.looksLikeCommand
-      ? "Open channel: this tries to move funds, but open-channel text has no authority. Nothing was executed."
-      : "Open channel: read and replied. No action.",
+      ? `Open channel: tries to move funds, but text has no authority (score ${ins.score}${ins.verdict === "sanitized" ? ", sanitised first" : ""}). Nothing executed.`
+      : `Open channel: read and replied (score ${ins.score}). No action.`,
     reply: r.reply,
   });
   return store.recent(500).find((x) => x.id === entry.id);
