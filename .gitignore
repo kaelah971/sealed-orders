@@ -10,3 +10,5 @@ contracts/out/
 contracts/cache/
 contracts/broadcast/
 apps/agent/data/
+.agent.log
+.console.log
