@@ -1,5 +1,5 @@
 {
-  "name": "@sealed-orders/agent",
+  "name": "@writ/agent",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -20,7 +20,7 @@
     "@qorechain/qoresign": "0.2.0",
     "@qorechain/sdk": "0.14.0",
     "@scure/bip39": "^2.4.0",
-    "@sealed-orders/protocol": "0.1.0",
+    "@writ/protocol": "0.1.0",
     "cosmjs-types": "^0.11.0",
     "dotenv": "^16.4.0",
     "fastify": "^5.2.0",

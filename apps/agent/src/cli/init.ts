@@ -1,4 +1,4 @@
-// Setup CLI for Sealed Orders (testnet only). Never prints key material.
+// Setup CLI for Writ (testnet only). Never prints key material.
 //
 //   npm run init-agent -w apps/agent -- init              create agent identity, gas wallet, ed25519 key, treasury
 //   npm run init-agent -w apps/agent -- whoami            addresses, balances and key status
@@ -23,7 +23,7 @@ import { LEDGER_ABI } from "../evm/ledgerAbi.js";
 import { fetchPqKeyStatus } from "@qorechain/qoresign/network";
 import { buildRegisterKemKeyMessage, signRecipientCard } from "@qorechain/qoreseal";
 import { fetchKemKey } from "@qorechain/qoreseal/network";
-import { fmtQor, toUqor } from "@sealed-orders/protocol";
+import { fmtQor, toUqor } from "@writ/protocol";
 import {
   CHAIN_ID, EXPLORER_TX, REST, agentKey, balance, broadcastIdentity, broadcastSdk, gasAccount, identity, treasuryAccount, txEvents,
 } from "../chain.js";
@@ -38,7 +38,7 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
       return;
     }
     const lines = [
-      "# Sealed Orders agent keys. QoreChain diana TESTNET ONLY. Never commit. Never fund on mainnet.",
+      "# Writ agent keys. QoreChain diana TESTNET ONLY. Never commit. Never fund on mainnet.",
       `AGENT_MNEMONIC="${bip39(wordlist, 256)}"`,
       `GAS_MNEMONIC="${generateMnemonic(256)}"`,
       `TREASURY_MNEMONIC="${generateMnemonic(256)}"`,
@@ -113,10 +113,10 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
       owner: t.cosmos, chainId: CHAIN_ID, ...(proof as any),
       permissions: ["send"],
       expiryUnix: Math.floor(Date.now() / 1000) + Number(hours) * 3600,
-      label: "sealed-orders agent",
+      label: "writ agent",
       spendingRules: [{ id: "agent", enabled: true, perTxLimit: toUqor(perTx), dailyLimit: toUqor(daily), allowedDenoms: ["uqor"] }],
     } as any);
-    const res = await broadcastSdk(t, msgs, "link sealed-orders agent");
+    const res = await broadcastSdk(t, msgs, "link writ agent");
     if (res.code) { console.log(`REFUSED code ${res.code}: ${res.rawLog}`); process.exitCode = 1; return; }
     const c = await txEvents(res.transactionHash);
     const hybrid = c?.events.some((e: any) => e.type === "pqc_hybrid_verify");
@@ -160,7 +160,7 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
     const w: any = await fetchEvmWindow({ rest: REST, address: t.cosmos } as any).catch(() => ({ live: false }));
     if (!w.live) {
       const msg = openEvmWindowMsg({ sender: t.cosmos, blocks: 1200, maxTxs: 40, maxValue: "5000000" } as any);
-      const res: any = await broadcastSdk(t, [msg], "sealed-orders: open EVM window");
+      const res: any = await broadcastSdk(t, [msg], "writ: open EVM window");
       if (res.code) return console.log(`window REFUSED ${res.code}: ${res.rawLog}`);
       console.log(`EVM window opened for ${t.cosmos}: 1200 blocks, 40 txs, 5 QOR cap  ${EXPLORER_TX}${res.transactionHash}`);
     } else console.log(`EVM window already live: ${w.remainingTxs} txs, ${w.remainingBlocks} blocks left`);
@@ -199,7 +199,7 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
         owner: t.cosmos, chainId: CHAIN_ID, ...(proof as any),
         permissions: ["send", "evm"],
         expiryUnix: Math.floor(Date.now() / 1000) + 24 * 3600,
-        label: "sealed-orders agent",
+        label: "writ agent",
         spendingRules: [{ id: "agent", enabled: true, perTxLimit: toUqor("10"), dailyLimit: toUqor("25"), allowedDenoms: ["uqor"], allowedEvmCalls: [allowedCall] }],
       } as any);
       const res: any = await broadcastSdk(t, msgs, "relink agent with send+evm");

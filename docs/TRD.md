@@ -1,4 +1,4 @@
-# Sealed Orders — Technical Requirements Document
+# Writ — Technical Requirements Document
 
 ## 1. Stack
 
@@ -30,7 +30,7 @@
 ```jsonc
 {
   "v": 1,
-  "type": "sealed-orders/order",
+  "type": "writ/order",
   "chainId": "qorechain-diana",
   "owner": "qor1…",            // signer, must equal configured owner
   "agent": "qor1…",            // intended recipient, must equal agent address
@@ -48,12 +48,12 @@
 }
 ```
 - **Canonicalisation:** RFC 8785 JSON Canonicalization (sorted keys, no whitespace). `orderHash = sha256(canonical)`.
-- **Signed bytes:** `"sealed-orders/v1\n" + canonical` (domain-separated; must not start with `qorechain-`). Length ≤ 4096 bytes.
+- **Signed bytes:** `"writ/v1\n" + canonical` (domain-separated; must not start with `qorechain-`). Length ≤ 4096 bytes.
 - **Signature:** `window.qorex.native.signArbitrary("qorechain-diana", owner, bytes)` → hybrid (secp256k1 ADR-36 + ML-DSA-87).
 
 ### 3.2 Sealed envelope
 - Plaintext = `JSON.stringify({ order, signature })`.
-- `sealToAddresses({ rest, chainId, purpose: "sealed-orders/v1", recipients: [{ address: agent, card }], plaintext })`, hybrid mode with the agent's card (fetched from `GET /card` and verified with `verifyRecipientCard` against chain keys); fallback `mode: "mlkem"`.
+- `sealToAddresses({ rest, chainId, purpose: "writ/v1", recipients: [{ address: agent, card }], plaintext })`, hybrid mode with the agent's card (fetched from `GET /card` and verified with `verifyRecipientCard` against chain keys); fallback `mode: "mlkem"`.
 - Transport: `envelopeToText` → `POST /inbox { envelope }`.
 
 ### 3.3 Agent verification pipeline (all must pass, in order)
@@ -75,7 +75,7 @@ Open-channel messages never enter this pipeline. They go to the LLM reader, whos
 ## 4. On-chain components
 
 ### 4.1 Smart-account authenticator (agent spending)
-- Owner links agent ed25519 key: `linkAuthenticatorMsgs({ owner, chainId, scheme: "ed25519", pubkey, possessionProof, permissions: ["send"], expiryUnix, label: "sealed-orders-agent", spendingRule(s): [{ id: "agent", enabled: true, perTxLimit, dailyLimit, allowedDenoms: ["uqor"] }] })`. Possession proof signed by agent: `signAuthenticatorLinkEd25519`.
+- Owner links agent ed25519 key: `linkAuthenticatorMsgs({ owner, chainId, scheme: "ed25519", pubkey, possessionProof, permissions: ["send"], expiryUnix, label: "writ-agent", spendingRule(s): [{ id: "agent", enabled: true, perTxLimit, dailyLimit, allowedDenoms: ["uqor"] }] })`. Possession proof signed by agent: `signAuthenticatorLinkEd25519`.
 - Pay: `fetchAuthNonce` → `buildPhantomExecuteCosmos({ wallet, relayer: agentCosmos, chainId, account: owner, to, amount, nonce })` → broadcast hybrid from agent account → `decodeAuthenticatorExecutions`.
 - Revoke (kill switch): `revokeAuthenticatorMsg({ owner, scheme: "ed25519", pubkey })`.
 - Demo limits: per-tx 10 QOR, daily 25 QOR, expiry 24 h.

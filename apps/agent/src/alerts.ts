@@ -22,7 +22,7 @@ export function alertsConfigured(): boolean {
 export async function notify(alert: Alert): Promise<boolean> {
   const url = process.env.ALERT_WEBHOOK_URL;
   if (!url) return false;
-  const body = JSON.stringify({ type: "sealed-orders", ...alert, at: alert.at ?? new Date().toISOString() });
+  const body = JSON.stringify({ type: "writ", ...alert, at: alert.at ?? new Date().toISOString() });
   try {
     const headers: Record<string, string> = { "content-type": "application/json" };
     const secret = process.env.ALERT_WEBHOOK_SECRET;

@@ -7,7 +7,7 @@ interface IQorePQC {
         external view returns (bool);
 }
 
-/// An append-only record of executed Sealed Orders, written from the treasury's
+/// An append-only record of executed Writ, written from the treasury's
 /// EVM account through the agent's authenticator.
 ///
 /// Two independent conditions must hold for an entry:

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CHAIN_ID, type Order } from "@sealed-orders/protocol";
+import { CHAIN_ID, type Order } from "@writ/protocol";
 
 const h = vi.hoisted(() => ({
   payload: "",
@@ -56,7 +56,7 @@ const { handleSealed } = await import("./pipeline.js");
 function order(over: Partial<Order> = {}, nonce = 1): Order {
   const now = Math.floor(Date.now() / 1000);
   return {
-    v: 1, type: "sealed-orders/order", chainId: CHAIN_ID,
+    v: 1, type: "writ/order", chainId: CHAIN_ID,
     owner: h.owner, agent: h.agent, id: `test-${nonce}-${Math.random().toString(36).slice(2, 8)}`,
     nonce, issuedAt: now, expiresAt: now + 300,
     action: { kind: "pay", to: h.payee, amount: "200000", denom: "uqor", memo: "test", newPayee: true },

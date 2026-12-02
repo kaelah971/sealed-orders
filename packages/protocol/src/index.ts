@@ -1,11 +1,11 @@
-// Sealed Orders protocol: the order format both the owner console and the agent use.
+// Writ protocol: the order format both the owner console and the agent use.
 import { z } from "zod";
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex } from "@noble/hashes/utils";
 
 export const CHAIN_ID = "qorechain-diana";
-export const SEAL_PURPOSE = "sealed-orders/v1";
-export const SIGN_DOMAIN = "sealed-orders/v1\n";
+export const SEAL_PURPOSE = "writ/v1";
+export const SIGN_DOMAIN = "writ/v1\n";
 export const MAX_ORDER_TTL_SEC = 15 * 60;
 export const CLOCK_SKEW_SEC = 60;
 
@@ -27,7 +27,7 @@ export const ActionSchema = z.discriminatedUnion("kind", [
 
 export const OrderSchema = z.object({
   v: z.literal(1),
-  type: z.literal("sealed-orders/order"),
+  type: z.literal("writ/order"),
   chainId: z.literal(CHAIN_ID),
   owner: qorAddr,
   agent: qorAddr,

@@ -4,7 +4,7 @@ import { verifyMessageWithChain } from "@qorechain/qoresign/network";
 import {
   CHAIN_ID, CLOCK_SKEW_SEC, MAX_ORDER_TTL_SEC, REFUSAL, SEAL_PURPOSE, SignedOrderSchema, fmtQor, orderHash, signedText,
   type LogEntry, type Order, type RefusalCode,
-} from "@sealed-orders/protocol";
+} from "@writ/protocol";
 import { REST, getJson, identity } from "./chain.js";
 import { pay } from "./executor.js";
 import { recordOnLedger } from "./evm/ledger.js";
@@ -91,7 +91,7 @@ export async function handleSealed(envelopeText: string, source = "inbox"): Prom
       kind: receipt.ok ? "executed" : "receipt_failed",
       summary: `Paid ${fmtQor(a.amount)} to ${short(a.to)}`,
       detail: receipt.ok ? `Receipt ${receipt.evmHash ?? receipt.txHash ?? ""}` : receipt.reason,
-      href: r.txHash ? `https://sealed-orders.vercel.app/tx/${r.txHash}` : undefined,
+      href: r.txHash ? `https://heywrit.vercel.app/tx/${r.txHash}` : undefined,
     });
     const evm = receipt.ok ? "Receipt recorded on the EVM ledger, PQ-verified on chain." : `Payment done; receipt not written (${receipt.reason}).`;
     return done(entry.id, "EXECUTED", `Paid ${fmtQor(a.amount)} to ${short(a.to)}. Owner signature verified with ML-DSA-87. ${evm}`, r.txHash, {

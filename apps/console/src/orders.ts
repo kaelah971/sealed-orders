@@ -3,7 +3,7 @@
 import { connectQorex as connectProvider, getQorexNative, hasQorexSignAndBroadcast } from "@qorechain/wallet-adapter";
 import { envelopeToText } from "@qorechain/qoreseal";
 import { sealToAddresses } from "@qorechain/qoreseal/network";
-import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type LogEntry, type Order } from "@sealed-orders/protocol";
+import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type LogEntry, type Order } from "@writ/protocol";
 
 
 /** crypto.randomUUID needs a secure context; serve the console over plain HTTP (LAN, an IP)
@@ -94,7 +94,7 @@ export interface Status {
 export function buildOrder(p: { owner: string; agent: string; nonce: number; action: Order["action"]; ttlSec?: number }): Order {
   const now = Math.floor(Date.now() / 1000);
   return {
-    v: 1, type: "sealed-orders/order", chainId: CHAIN_ID,
+    v: 1, type: "writ/order", chainId: CHAIN_ID,
     owner: p.owner, agent: p.agent,
     id: randomId(),
     nonce: p.nonce, issuedAt: now, expiresAt: now + (p.ttlSec ?? 300),

@@ -1,4 +1,4 @@
-# Sealed Orders — Build Plan
+# Writ — Build Plan
 
 Hard deadline: **2 Dec 2026, 23:59 UTC** (projects lock read-only). Target "done" at **21:30 UTC** to leave buffer.
 Work starts ~09:00 UTC. Times are targets; P2 items are cut first if a phase slips.

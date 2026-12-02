@@ -16,7 +16,7 @@ import { toHex } from "@qorechain/qoresign";
 import { toFunctionSelector, toHex as viemHex, createPublicClient, createWalletClient, http, type Chain } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { CHAIN_ID, agentKey, broadcastSdk, identity, treasuryAccount } from "../chain.js";
-import { toUqor } from "@sealed-orders/protocol";
+import { toUqor } from "@writ/protocol";
 
 const EVM_RPC = process.env.QORE_EVM_RPC ?? "https://evm-testnet.qore.host";
 const DATA = join(process.cwd(), "data");
@@ -60,7 +60,7 @@ if (auths.some((a) => a.pubkeyHex?.toLowerCase() === toHex(pubkey))) {
 const proof = signAuthenticatorLinkEd25519({ chainId: CHAIN_ID, account: t.cosmos, privateKey: k.sk } as any);
 const msgs = linkAuthenticatorMsgs({
   owner: t.cosmos, chainId: CHAIN_ID, ...(proof as any), permissions: ["send", "evm"],
-  expiryUnix: Math.floor(Date.now() / 1000) + 72 * 3600, label: "sealed-orders agent",
+  expiryUnix: Math.floor(Date.now() / 1000) + 72 * 3600, label: "writ agent",
   spendingRules: [{ id: "agent", enabled: true, perTxLimit: toUqor("10"), dailyLimit: toUqor("25"), allowedDenoms: ["uqor"], allowedEvmCalls: [allowedCall] }],
 } as any);
 const link: any = await broadcastSdk(t, msgs, "relink to new ledger");

@@ -1,4 +1,4 @@
-# Sealed Orders — Architecture
+# Writ — Architecture
 
 ## System overview
 
@@ -84,7 +84,7 @@ Owner        Console           QoreX          Agent                Chain
 ## Repository layout
 
 ```
-sealed-orders/
+writ/
 ├─ apps/
 │  ├─ console/          React + Vite (owner UI, attack lab, verify page)
 │  └─ agent/            Fastify service: pipeline, executor, LLM reader, SSE

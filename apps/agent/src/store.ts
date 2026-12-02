@@ -1,7 +1,7 @@
 // Tiny durable store (JSON file). One agent process, synchronous writes: good enough for a testnet agent.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { LogEntry } from "@sealed-orders/protocol";
+import type { LogEntry } from "@writ/protocol";
 
 const DIR = join(process.cwd(), "data");
 const FILE = join(DIR, "state.json");

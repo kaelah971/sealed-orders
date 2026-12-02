@@ -11,7 +11,7 @@ import { EthNativeSigner, deriveUnifiedAccount } from "@qorechain/sdk";
 import { addressFromPublicKey, deriveCanonicalPqKey, deriveClassicalKey, signHybrid } from "@qorechain/qoresign";
 import { broadcastTx, simulateTx, submitWithSignBytesFallback } from "@qorechain/qoresign/network";
 import { deriveSealKeys, describeKemRegistryError } from "@qorechain/qoreseal";
-import { CHAIN_ID } from "@sealed-orders/protocol";
+import { CHAIN_ID } from "@writ/protocol";
 
 export { CHAIN_ID };
 export const REST = process.env.QORE_REST ?? "https://api-testnet.qore.host";

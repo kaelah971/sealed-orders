@@ -21,7 +21,7 @@ import { ed25519 } from "@noble/curves/ed25519";
 import { addressFromPublicKey, buildRegisterPqKeyMessage, deriveCanonicalPqKey, deriveClassicalKey, toHex } from "@qorechain/qoresign";
 import { fetchPqKeyStatus } from "@qorechain/qoresign/network";
 import { buildRegisterKemKeyMessage, deriveSealKeys, signRecipientCard } from "@qorechain/qoreseal";
-import { toUqor } from "@sealed-orders/protocol";
+import { toUqor } from "@writ/protocol";
 import { CHAIN_ID, EXPLORER_TX, REST, broadcastIdentity, broadcastSdk, gasAccount, treasuryAccount } from "../chain.js";
 
 const ROOT = join(process.cwd(), "..", "agent-demo");
@@ -176,7 +176,7 @@ if (auths.some((a) => a.pubkeyHex?.toLowerCase() === toHex(pubkey))) {
 const proof = signAuthenticatorLinkEd25519({ chainId: CHAIN_ID, account: demoT.cosmos, privateKey: sk } as any);
 const msgs = linkAuthenticatorMsgs({
   owner: demoT.cosmos, chainId: CHAIN_ID, ...(proof as any), permissions: ["send", "evm"],
-  expiryUnix: Math.floor(Date.now() / 1000) + 72 * 3600, label: "sealed-orders sandbox agent",
+  expiryUnix: Math.floor(Date.now() / 1000) + 72 * 3600, label: "writ sandbox agent",
   spendingRules: [{ id: "agent", enabled: true, perTxLimit: toUqor("10"), dailyLimit: toUqor("25"), allowedDenoms: ["uqor"], allowedEvmCalls: [allowedCall] }],
 } as any);
 try {

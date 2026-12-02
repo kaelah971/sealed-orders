@@ -7,7 +7,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { addressFromPublicKey, deriveCanonicalPqKey, deriveClassicalKey, signMessage } from "@qorechain/qoresign";
 import { envelopeToText } from "@qorechain/qoreseal";
 import { sealToAddresses } from "@qorechain/qoreseal/network";
-import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type Order } from "@sealed-orders/protocol";
+import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type Order } from "@writ/protocol";
 import { REST, identity } from "./chain.js";
 import { handleSealed } from "./pipeline.js";
 import { rememberGenuine } from "./attacks.js";
@@ -43,7 +43,7 @@ export async function runDemoOrder(): Promise<ReturnType<typeof handleSealed> ex
   const o = owner();
   const now = Math.floor(Date.now() / 1000);
   const order: Order = {
-    v: 1, type: "sealed-orders/order", chainId: CHAIN_ID,
+    v: 1, type: "writ/order", chainId: CHAIN_ID,
     owner: o.address, agent: identity().address,
     id: `demo-${now}-${Math.random().toString(36).slice(2, 8)}`,
     nonce: store.lastNonce(o.address) + 1,

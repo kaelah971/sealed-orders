@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { LogEntry } from "@sealed-orders/protocol";
+import type { LogEntry } from "@writ/protocol";
 import { demoApi, type LedgerView, type Status } from "./orders";
 import { Nav } from "./Landing";
 

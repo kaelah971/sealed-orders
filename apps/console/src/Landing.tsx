@@ -25,7 +25,7 @@ export function Landing() {
         </h1>
         <p className="lede">
           In November 2024, an AI agent guarding a $47,000 prize pool was talked into releasing it — with words, in 482
-          attempts. Prompt injection is how an agent gets turned against its owner. Sealed Orders removes the capability
+          attempts. Prompt injection is how an agent gets turned against its owner. Writ removes the capability
           instead of filtering the words: the model that reads messages cannot sign, and only an order with your key can pay.
         </p>
         <div className="cta">
@@ -73,7 +73,7 @@ export function Landing() {
 
       <section className="section" id="how">
         <h2>So the ability is removed, not filtered</h2>
-        <p className="sub">Filters fail because the model is supposed to read untrusted text. Sealed Orders gives the agent no signing power at all, and gives you one way to pay.</p>
+        <p className="sub">Filters fail because the model is supposed to read untrusted text. Writ gives the agent no signing power at all, and gives you one way to pay.</p>
         <div className="steps">
           <Step n="1" t="You approve it">Write the payment, or let the assistant draft it, then approve it in your wallet. Your keys never leave your wallet.</Step>
           <Step n="2" t="It travels sealed">The order is locked to that one agent with ML-KEM-1024, so nobody else can read it or reuse it.</Step>
@@ -148,7 +148,7 @@ export function Landing() {
           <div>
             <a className="brand" href="/" style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--text)", textDecoration: "none", fontWeight: 600, marginBottom: 10 }}>
               <span className="seal" style={{ width: 26, height: 26, borderRadius: 8, fontSize: 13 }}>◆</span>
-              Sealed Orders
+              Writ
             </a>
             <p style={{ margin: 0, maxWidth: 260, lineHeight: 1.6, color: "#7d8792" }}>
               An AI agent you can safely give a wallet. Built for the QoreChain Developer Fest.
@@ -164,12 +164,12 @@ export function Landing() {
             <h4>Learn</h4>
             <a href="/#record">The record</a>
             <a href="/#how">How it works</a>
-            <a href="https://github.com/kaelah971/sealed-orders/tree/main/docs" target="_blank" rel="noreferrer">Docs ↗</a>
+            <a href="https://github.com/kaelah971/writ/tree/main/docs" target="_blank" rel="noreferrer">Docs ↗</a>
           </div>
           <div>
             <h4>Built on</h4>
             <a href="https://qorechain.io" target="_blank" rel="noreferrer">QoreChain ↗</a>
-            <a href="https://github.com/kaelah971/sealed-orders" target="_blank" rel="noreferrer">Source ↗</a>
+            <a href="https://github.com/kaelah971/writ" target="_blank" rel="noreferrer">Source ↗</a>
           </div>
         </div>
         <div className="bottom">
@@ -253,7 +253,7 @@ export function Nav() {
     <div className="nav">
       <a className="brand" href="/">
         <span className="seal" aria-hidden>◆</span>
-        <span>Sealed Orders</span>
+        <span>Writ</span>
       </a>
       <nav>
         <a href="/demo">Demo</a>

@@ -1,4 +1,4 @@
-# Sealed Orders — Product Requirements Document
+# Writ — Product Requirements Document
 
 **Track:** QoreChain Developer Fest "Build Before Q-Day" — Post-Quantum AI Agents
 **Also targeting:** Best AI-Native Build (`AI_USAGE.md`), People's Choice, Top-Quality

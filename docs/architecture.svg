@@ -11,7 +11,7 @@
     </marker>
   </defs>
   <rect width="1400" height="720" fill="#f7f6f2"/>
-  <text x="64" y="64" font-size="30" font-weight="600" fill="#12151a">Sealed Orders</text>
+  <text x="64" y="64" font-size="30" font-weight="600" fill="#12151a">Writ</text>
   <text x="64" y="94" font-size="15" fill="#5d6672">How one order moves. The reading model is on the bottom lane and never touches the top one.</text>
 
   <!-- lane labels -->
@@ -87,5 +87,5 @@
   </g>
 
   <text x="64" y="676" font-size="12" fill="#8a6d1f">testnet qorechain-diana · ML-KEM-1024 sealing · ML-DSA-87 + secp256k1 signatures · on-chain spending limits</text>
-  <text x="64" y="698" font-size="12" fill="#5d6672">github.com/kaelah971/sealed-orders</text>
+  <text x="64" y="698" font-size="12" fill="#5d6672">github.com/kaelah971/writ</text>
 </svg>

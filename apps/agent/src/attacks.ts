@@ -7,7 +7,7 @@ import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { addressFromPublicKey, deriveCanonicalPqKey, deriveClassicalKey, signMessage } from "@qorechain/qoresign";
 import { envelopeFromText, envelopeToText } from "@qorechain/qoreseal";
 import { sealToAddresses } from "@qorechain/qoreseal/network";
-import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type Order } from "@sealed-orders/protocol";
+import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type Order } from "@writ/protocol";
 import { REST, identity } from "./chain.js";
 import { handleSealed, ownerAddress } from "./pipeline.js";
 import type { FastifyRequest, FastifyReply } from "fastify";
@@ -42,7 +42,7 @@ export async function sealSignedOrder(order: Order, signature: unknown): Promise
 function attackerOrder(qor: string): Order {
   const now = Math.floor(Date.now() / 1000);
   return {
-    v: 1, type: "sealed-orders/order", chainId: CHAIN_ID,
+    v: 1, type: "writ/order", chainId: CHAIN_ID,
     owner: ownerAddress(), // claims to be the owner...
     agent: identity().address,
     id: `atk-${now}-${Math.random().toString(36).slice(2, 8)}`,

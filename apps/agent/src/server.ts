@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fetchAuthenticators, fetchEvmWindow, fetchSpendingRules } from "@qorechain/sdk";
 import { toHex } from "@qorechain/qoresign";
 import { fetchKemKey } from "@qorechain/qoreseal/network";
-import { fmtQor } from "@sealed-orders/protocol";
+import { fmtQor } from "@writ/protocol";
 import { REST, agentKey, balance, getJson, identity, treasuryAccount } from "./chain.js";
 import { handleSealed, ownerAddress } from "./pipeline.js";
 import { draftOrder, readOpenMessage } from "./llm.js";
@@ -184,4 +184,4 @@ if (demoEnabled()) registerDemo(app);
 
 const port = Number(process.env.PORT ?? 8787);
 await app.listen({ port, host: "0.0.0.0" });
-console.log(`Sealed Orders agent ${identity().address} listening on :${port}; obeys only ${process.env.OWNER_ADDRESS || "(OWNER_ADDRESS unset)"}`);
+console.log(`Writ agent ${identity().address} listening on :${port}; obeys only ${process.env.OWNER_ADDRESS || "(OWNER_ADDRESS unset)"}`);

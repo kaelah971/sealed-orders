@@ -3,7 +3,7 @@ import { canonicalize, orderHash, OrderSchema, signedText, toUqor } from "./inde
 
 const order = OrderSchema.parse({
   v: 1,
-  type: "sealed-orders/order",
+  type: "writ/order",
   chainId: "qorechain-diana",
   owner: "qor1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
   agent: "qor1pppppppppppppppppppppppppppppppppppppp",
@@ -26,7 +26,7 @@ describe("protocol", () => {
     expect(orderHash({ ...order, nonce: 2 })).not.toBe(orderHash(order));
   });
   it("signed text is domain separated", () => {
-    expect(signedText(order).startsWith("sealed-orders/v1\n")).toBe(true);
+    expect(signedText(order).startsWith("writ/v1\n")).toBe(true);
     expect(signedText(order).startsWith("qorechain-")).toBe(false);
   });
   it("rejects bad addresses and amounts", () => {

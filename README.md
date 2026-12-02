@@ -1,4 +1,4 @@
-# Sealed Orders
+# Writ
 
 **An AI agent you can safely give a wallet: it can read anything, but it can only pay when its owner signs — and the chain caps what it can spend.**
 
@@ -6,12 +6,12 @@ Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI 
 
 | What | Where |
 |---|---|
-| **The app** | <https://sealed-orders.vercel.app> |
-| **Try it, no wallet** | <https://sealed-orders.vercel.app/demo> |
-| **Owner console** | <https://sealed-orders.vercel.app/console> |
-| **Watch the agent refuse** | <https://sealed-orders.vercel.app/watch> |
-| **A transaction, as the chain sees it** | <https://sealed-orders.vercel.app/tx/04196EE37B5C4C39EE8491AB2288C4158AC3381D7AED98B07D32E5E7C8766CA5> |
-| **Source** | <https://github.com/kaelah971/sealed-orders> |
+| **The app** | <https://heywrit.vercel.app> |
+| **Try it, no wallet** | <https://heywrit.vercel.app/demo> |
+| **Owner console** | <https://heywrit.vercel.app/console> |
+| **Watch the agent refuse** | <https://heywrit.vercel.app/watch> |
+| **A transaction, as the chain sees it** | <https://heywrit.vercel.app/tx/04196EE37B5C4C39EE8491AB2288C4158AC3381D7AED98B07D32E5E7C8766CA5> |
+| **Source** | <https://github.com/kaelah971/writ> |
 
 ---
 
@@ -39,7 +39,7 @@ AI agents are getting wallets. Three kinds of failure are already public:
 | **Apr 2025** | **MCP** | **Tool poisoning.** A tool *description* in an MCP server can carry instructions. Anything the model reads is a possible command, including text a developer never meant as input. | [Invariant Labs](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks) |
 | **Aug 2024** | — | **NIST** finalised ML-KEM (FIPS 203) and ML-DSA (FIPS 204) because recorded traffic can be decrypted later. An approval signed with a classical key today is a promise to decide again in ten years — with someone else deciding. | [NIST](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards) |
 
-Sealed Orders does not try to filter the words. It removes the ability: **the model that reads messages has no way to sign, and the only thing that can move money is an order the owner signed — capped by the chain.**
+Writ does not try to filter the words. It removes the ability: **the model that reads messages has no way to sign, and the only thing that can move money is an order the owner signed — capped by the chain.**
 
 ---
 
@@ -48,7 +48,7 @@ Sealed Orders does not try to filter the words. It removes the ability: **the mo
 In the demo, the sandbox owner's key lives on the server (testnet only). In the console, it lives in your wallet. The path is identical.
 
 1. **Build** — an order: `pay 0.2 QOR`, a nonce, an expiry of five minutes, the agent's address, the chain id.
-2. **Sign** — the owner's secp256k1 **and** ML-DSA-87 keys sign the canonical text `sealed-orders/v1\n{…}`. The text is domain-separated, so this signature can never be replayed as a chain transaction.
+2. **Sign** — the owner's secp256k1 **and** ML-DSA-87 keys sign the canonical text `writ/v1\n{…}`. The text is domain-separated, so this signature can never be replayed as a chain transaction.
 3. **Seal** — the signed order is encrypted to the agent's ML-KEM-1024 key. Nobody else can open it; the envelope is useless to an eavesdropper.
 4. **Check** — the agent runs the eleven checks below. Any failure is a refusal, not a payment.
 5. **Pay** — the agent asks the treasury's account to pay through its linked ed25519 authenticator, via a relayer. The chain applies the spending rule.
@@ -109,7 +109,7 @@ A blocked attempt does not just get logged. It puts the **open channel** into qu
 
 Payments are deliberately **not** paused by quarantine. Pausing money on a stranger's message would hand anyone a denial-of-service against the owner. A signed `resume` order clears both the pause and the quarantine early.
 
-You can watch this happen at **[/watch](https://sealed-orders.vercel.app/watch)**: a chat with the agent, every message scored, the debugger highlighting the spans that fired, and the what-if underneath. The nav shows the live testnet block height next to Connect.
+You can watch this happen at **[/watch](https://heywrit.vercel.app/watch)**: a chat with the agent, every message scored, the debugger highlighting the spans that fired, and the what-if underneath. The nav shows the live testnet block height next to Connect.
 
 **The honest limit:** these are known shapes. A novel phrasing can score low and reach the model — which is exactly why the sealed channel exists. Detection makes the agent *observable* and stops cheap attacks early; the signature and the spending rule are what make it safe when detection fails. Both layers are tested separately.
 
@@ -292,7 +292,7 @@ What the protocol tests cover (the parts that must never drift, because a signat
 1. Canonical JSON: sorted keys, no whitespace.
 2. The order hash does not depend on key order.
 3. The hash changes when any field changes.
-4. The signed text is domain-separated (`sealed-orders/v1\n…`).
+4. The signed text is domain-separated (`writ/v1\n…`).
 5. Bad addresses and amounts are rejected.
 6. QOR converts to micro-units exactly.
 
@@ -508,7 +508,7 @@ Without it, the open channel and the drafter fall back to deterministic rules. T
 ## Deployment
 
 - **Site:** Vercel, static build, three proxy rules (`/lcd`, `/agent`, `/demo-agent`) plus SPA rewrites for `/demo`, `/console`, `/tx`.
-- **Agents:** Ubuntu 24.04 VPS, Node 20 in the user's home directory, pm2 services `sealed-orders-agent`, `sealed-orders-demo`, `sealed-orders-proxy`, `sealed-orders-tunnel`, `@reboot pm2 resurrect`.
+- **Agents:** Ubuntu 24.04 VPS, Node 20 in the user's home directory, pm2 services `writ-agent`, `writ-demo`, `writ-proxy`, `writ-tunnel`, `@reboot pm2 resurrect`.
 - **Public name:** a named Cloudflare tunnel (`sealed-agent.paywiththence.cv`), so no inbound port is open and no root is needed.
 - **Reboot behaviour:** tested by deleting both services and running `pm2 resurrect`; both were back in 18 seconds.
 

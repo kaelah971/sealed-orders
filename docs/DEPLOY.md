@@ -15,17 +15,17 @@ Console on **Vercel** (free Hobby plan); agent on an Ubuntu 24.04 VPS under **pm
 
 ```bash
 # on the VPS, as the deploy user (Node 20 in ~/.local/node20)
-git clone https://github.com/kaelah971/sealed-orders.git ~/sealed-orders
-cd ~/sealed-orders && npm install --include=dev
+git clone https://github.com/kaelah971/writ.git ~/writ
+cd ~/writ && npm install --include=dev
 # copy apps/agent/.env and apps/agent/data/card.json over scp (mode 600), then:
 export PATH=$HOME/.local/node20/bin:$PATH
-pm2 start npm --name sealed-orders-agent -- run start -w apps/agent
-pm2 start ~/.local/bin/cloudflared --name sealed-orders-tunnel --     tunnel --url http://127.0.0.1:8787 --no-autoupdate
+pm2 start npm --name writ-agent -- run start -w apps/agent
+pm2 start ~/.local/bin/cloudflared --name writ-tunnel --     tunnel --url http://127.0.0.1:8787 --no-autoupdate
 pm2 save
 crontab -l | { cat; echo '@reboot sleep 25 && pm2 resurrect'; } | crontab -
 ```
 
-In this deployment the agent answers on **`https://sealed-agent.paywiththence.cv`** and the console on **`https://sealed-orders.vercel.app`**, through a named Cloudflare tunnel:
+In this deployment the agent answers on **`https://sealed-agent.paywiththence.cv`** and the console on **`https://heywrit.vercel.app`**, through a named Cloudflare tunnel:
 
 ```bash
 cloudflared tunnel login                                    # once, choose the zone in the browser
@@ -36,7 +36,7 @@ cloudflared tunnel route dns sealed-agent sealed-agent.paywiththence.cv
 #   credentials-file: /home/<user>/.cloudflared/<uuid>.json
 #   ingress:
 #     - service: http://127.0.0.1:8787
-pm2 start cloudflared --name sealed-orders-tunnel -- tunnel --config ~/.cloudflared/config.yml run
+pm2 start cloudflared --name writ-tunnel -- tunnel --config ~/.cloudflared/config.yml run
 ```
 
 A named tunnel keeps its hostname across restarts and reboots, and needs no inbound port or root access.
@@ -59,7 +59,7 @@ vercel deploy dist --prod        # the project's rewrites live in apps/console/v
 }
 ```
 
-Replace `<your-tunnel>` with the URL `cloudflared` prints. The live demo URL is `https://sealed-orders.vercel.app` **while the agent and its tunnel are running**; if the operator's machine is off, the page loads and the status bar reports the agent unreachable.
+Replace `<your-tunnel>` with the URL `cloudflared` prints. The live demo URL is `https://heywrit.vercel.app` **while the agent and its tunnel are running**; if the operator's machine is off, the page loads and the status bar reports the agent unreachable.
 
 ## Making it permanent
 

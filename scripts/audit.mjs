@@ -1,4 +1,4 @@
-const BASE = "https://sealed-orders.vercel.app";
+const BASE = "https://heywrit.vercel.app";
 const AG = `${BASE}/agent`, DAG = `${BASE}/demo-agent`;
 let pass = 0, fail = 0;
 const ok = (name, cond, detail = "") => { if (cond) { pass++; console.log("  ok   ", name); } else { fail++; console.log("  FAIL ", name, detail); } };

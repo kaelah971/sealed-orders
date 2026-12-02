@@ -139,7 +139,7 @@ def main():
         cx += w + 14 * S
 
     mono = font(16)
-    d.text((x, 812 * S), "github.com/kaelah971/sealed-orders", font=mono, fill=(210, 176, 80))
+    d.text((x, 812 * S), "github.com/kaelah971/writ", font=mono, fill=(210, 176, 80))
     d.text((x + 470 * S, 812 * S), "live on qorechain-diana testnet", font=mono, fill=DIM)
 
     # caption under the seal

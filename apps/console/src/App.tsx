@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { REFUSAL, type LogEntry } from "@sealed-orders/protocol";
+import { REFUSAL, type LogEntry } from "@writ/protocol";
 import { AGENT, api, buildOrder, connectQorex, payAction, signSealSend, type LedgerView, type Status } from "./orders";
 import { Nav } from "./Landing";
 
