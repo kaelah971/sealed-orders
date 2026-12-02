@@ -127,7 +127,7 @@ Optional: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` in `apps/agent/.env` enable
 
 - Transaction, sealing and key-registration code adapted from the official [Build Before Q-Day workshops](https://github.com/qorechain/build-before-qday) (Apache-2.0).
 - Scaffolded with `create-qorechain-dapp` (fullstack-web template).
-- Uses `@qorechain/sdk`, `@qorechain/qoresign`, `@qorechain/qoreseal`, `@qorechain/wallet-adapter`, `@cosmjs/*`, `@noble/*`, Fastify, React, Vite.
+- Uses `@qorechain/sdk`, `@qorechain/qoresign`, `@qorechain/qoreseal`, `@cosmjs/*`, `@noble/*`, Fastify, React, Vite.
 - Open-channel reader: DeepSeek (`deepseek-chat`) through its OpenAI-compatible API.
 
 See [AI_USAGE.md](AI_USAGE.md) for how this was built with AI.
