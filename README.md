@@ -10,6 +10,7 @@ Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI 
 | **Try it, no wallet** | <https://heywrit.vercel.app/demo> |
 | **Owner console** | <https://heywrit.vercel.app/console> |
 | **Watch the agent refuse** | <https://heywrit.vercel.app/watch> |
+| **Demo video (2:19)** | [docs/writ-demo.mp4](docs/writ-demo.mp4) — script in [docs/demo-script.md](docs/demo-script.md) |
 | **A transaction, as the chain sees it** | <https://heywrit.vercel.app/tx/04196EE37B5C4C39EE8491AB2288C4158AC3381D7AED98B07D32E5E7C8766CA5> |
 | **Source** | <https://github.com/kaelah971/writ> |
 
