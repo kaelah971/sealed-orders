@@ -25,7 +25,7 @@ function demoEnv(): Record<string, string> {
   );
 }
 
-describe.skipIf(!RUN)("SealedOrderLedger on the testnet EVM", () => {
+describe.skipIf(!RUN)("WritLedger on the testnet EVM", () => {
   let ledger: `0x${string}`;
   let treasury: any, agentPq: any, pc: any, wallet: any, art: any;
 

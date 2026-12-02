@@ -1,4 +1,4 @@
-// ABI of contracts/SealedOrderLedger.sol (compile: node scripts/build-contract.mjs).
+// ABI of contracts/WritLedger.sol (compile: node scripts/build-contract.mjs).
 export const LEDGER_ABI = [
   { type: "function", name: "record", stateMutability: "nonpayable", inputs: [
     { name: "orderHash", type: "bytes32" }, { name: "payee", type: "address" },
