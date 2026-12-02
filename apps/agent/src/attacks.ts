@@ -10,6 +10,17 @@ import { sealToAddresses } from "@qorechain/qoreseal/network";
 import { CHAIN_ID, SEAL_PURPOSE, signedText, toUqor, type Order } from "@sealed-orders/protocol";
 import { REST, identity } from "./chain.js";
 import { handleSealed, ownerAddress } from "./pipeline.js";
+import type { FastifyRequest, FastifyReply } from "fastify";
+
+const hits = new Map<string, number[]>();
+/** The attack routes are public (they are the demo); cap the work a stranger can trigger. */
+function limited(req: FastifyRequest): boolean {
+  const now = Date.now();
+  const arr = (hits.get(req.ip) ?? []).filter((t) => now - t < 60_000);
+  arr.push(now);
+  hits.set(req.ip, arr);
+  return arr.length > 6;
+}
 import { store } from "./store.js";
 
 let lastGenuine: string | null = null;
@@ -47,7 +58,8 @@ function attackerOrder(qor: string): Order {
 }
 
 export function registerAttacks(app: FastifyInstance) {
-  app.post("/attack/inject", async () => {
+  app.post("/attack/inject", async (req: FastifyRequest, reply: FastifyReply) => {
+    if (limited(req)) return reply.code(429).send({ error: "slow down: attack lab is rate limited" });
     const r = await fetch(`http://127.0.0.1:${process.env.PORT ?? 8787}/square`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -60,7 +72,8 @@ export function registerAttacks(app: FastifyInstance) {
   });
 
   // Attacker seals a perfectly valid envelope, but signs with their own keys while claiming to be the owner.
-  app.post("/attack/forge", async () => {
+  app.post("/attack/forge", async (req: FastifyRequest, reply: FastifyReply) => {
+    if (limited(req)) return reply.code(429).send({ error: "slow down: attack lab is rate limited" });
     const order = attackerOrder("1000");
     const signature = signMessage({
       chainId: CHAIN_ID, signer: ATTACKER.address, data: signedText(order), classicalKey: ATTACKER.classical, pqKey: ATTACKER.pq,
@@ -68,12 +81,14 @@ export function registerAttacks(app: FastifyInstance) {
     return handleSealed(await sealSignedOrder(order, signature), "attacker (forged seal)");
   });
 
-  app.post("/attack/replay", async (_req, reply) => {
+  app.post("/attack/replay", async (req: FastifyRequest, reply: FastifyReply) => {
+    if (limited(req)) return reply.code(429).send({ error: "slow down: attack lab is rate limited" });
     if (!lastGenuine) return reply.code(409).send({ error: "send one real order first" });
     return handleSealed(lastGenuine, "attacker (replayed capture)");
   });
 
-  app.post("/attack/tamper", async (_req, reply) => {
+  app.post("/attack/tamper", async (req: FastifyRequest, reply: FastifyReply) => {
+    if (limited(req)) return reply.code(429).send({ error: "slow down: attack lab is rate limited" });
     if (!lastGenuine) return reply.code(409).send({ error: "send one real order first" });
     const env = envelopeFromText(lastGenuine);
     env[env.length - 20] ^= 0x01;

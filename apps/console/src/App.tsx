@@ -17,13 +17,15 @@ export function App(): JSX.Element {
   useEffect(() => {
     refresh();
     api<LogEntry[]>("/log").then(setLog).catch(() => {});
+    // SSE is the fast path; polling keeps the log live behind proxies that buffer streams.
+    const poll = setInterval(() => { api<LogEntry[]>("/log").then(setLog).catch(() => {}); }, 3000);
     const es = new EventSource(`${AGENT}/events`);
     es.onmessage = (m) => {
       const e = JSON.parse(m.data) as LogEntry;
       setLog((l) => { const i = l.findIndex((x) => x.id === e.id); if (i < 0) return [...l, e]; const c = l.slice(); c[i] = e; return c; });
       if (e.verdict !== "INFO") refresh();
     };
-    return () => es.close();
+    return () => { clearInterval(poll); es.close(); };
   }, [refresh]);
 
   const isOwner = !!owner && owner === status?.owner;

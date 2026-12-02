@@ -13,3 +13,5 @@ apps/agent/data/
 .agent.log
 .console.log
 .shots/
+.vercel
+vdeploy/

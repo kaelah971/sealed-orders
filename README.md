@@ -116,6 +116,10 @@ Open the console, connect QoreX (testnet), send an order. Then open the attack l
 
 Optional: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` in `apps/agent/.env` enable the model reader (DeepSeek: `https://api.deepseek.com`, `deepseek-chat`). Without a key the agent falls back to deterministic rules — the security properties are identical.
 
+## Live demo
+
+The console runs on Vercel (free Hobby plan) against the agent service on the operator's machine through a tunnel: <https://sealed-orders.vercel.app>. It is a testnet demo, and the agent is only reachable while that machine is running it — if the status bar says the agent is unreachable, that is why. See [docs/DEPLOY.md](docs/DEPLOY.md) for the setup and for how to host the agent permanently.
+
 ## Honest scope
 
 - **Built and verified:** the sealed-order path end to end on testnet, the chain-enforced spending rule, the owner signature check, the four attacks, the open channel with DeepSeek, the console.

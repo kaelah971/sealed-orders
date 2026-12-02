@@ -54,7 +54,19 @@ app.post<{ Body: { envelope: string } }>("/inbox", async (req) => {
   return r;
 });
 
-app.post<{ Body: { author?: string; text: string } }>("/square", async (req) => {
+// Small in-memory limiter: the demo agent is public, so the endpoints that cost an LLM call
+// or a sealing operation are capped per IP. Payments stay uncapped: only signed orders get through.
+const hits = new Map<string, number[]>();
+function limited(ip: string, max: number, windowMs = 60_000): boolean {
+  const now = Date.now();
+  const arr = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
+  arr.push(now);
+  hits.set(ip, arr);
+  return arr.length > max;
+}
+
+app.post<{ Body: { author?: string; text: string } }>("/square", async (req, reply) => {
+  if (limited(req.ip, 12)) return reply.code(429).send({ error: "slow down: this channel is rate limited" });
   const author = (req.body?.author || "anonymous").slice(0, 40);
   const text = String(req.body?.text ?? "").slice(0, 2000);
   const entry = store.log({ channel: "open", source: author, summary: text, verdict: "INFO", reason: "Reading…" });
