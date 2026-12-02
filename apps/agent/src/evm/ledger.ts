@@ -93,7 +93,8 @@ export async function readLedger(limit = 12): Promise<{ address: string; count: 
   const entries: LedgerEntry[] = [];
   for (let i = count - 1; i >= from; i--) {
     const e: any = await client.readContract({ address: l.address, abi: LEDGER_ABI, functionName: "entryAt", args: [BigInt(i)] });
-    entries.push({ orderHash: e.orderHash ?? e[0], payee: e.payee ?? e[1], amount: String(e.amount ?? e[2]), at: Number(e.at ?? e[3]) });
+    // viem decodes the returned struct as an array; `e.at` would be Array.prototype.at.
+    entries.push({ orderHash: e[0], payee: e[1], amount: String(e[2]), at: Number(e[3]) });
   }
   return { address: l.address, count, entries };
 }
