@@ -16,6 +16,10 @@ import {
   generateMnemonic, linkAuthenticatorMsgs, revokeAuthenticatorMsg, signAuthenticatorLinkEd25519, signProofOfPossession,
 } from "@qorechain/sdk";
 import { buildRegisterPqKeyMessage, toHex } from "@qorechain/qoresign";
+import { fetchEvmWindow, openEvmWindowMsg } from "@qorechain/sdk";
+import { createPublicClient, createWalletClient, http, toFunctionSelector, toHex as viemHex, type Chain } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { LEDGER_ABI } from "../evm/ledgerAbi.js";
 import { fetchPqKeyStatus } from "@qorechain/qoresign/network";
 import { buildRegisterKemKeyMessage, signRecipientCard } from "@qorechain/qoreseal";
 import { fetchKemKey } from "@qorechain/qoreseal/network";
@@ -128,6 +132,60 @@ const cmds: Record<string, (...a: string[]) => Promise<void>> = {
     for (const x of (r as any).rules) console.log(`  rule "${x.id}" ${x.enabled ? "on" : "off"}: ${fmtQor(x.perTxLimit)}/payment, ${fmtQor(x.dailyLimit)}/day`);
     const me = (auths as any[]).find((a) => a.pubkeyHex.toLowerCase() === toHex(k.pk));
     console.log(me ? `  agent key: ${me.revoked ? "REVOKED" : "linked"}, may ${me.permissions.join(",")}, expires ${new Date(Number(me.expiryUnix) * 1000).toISOString()}, nonce ${(n as any).nonce}` : "  agent key: not linked");
+  },
+
+  // One-time EVM setup: open the treasury's authorisation window, deploy the receipt
+  // ledger, and give the agent's authenticator the `evm` permission it needs to write.
+  async evm() {
+    const t: any = await treasuryAccount(), g: any = await gasAccount(), k = agentKey();
+    const w: any = await fetchEvmWindow({ rest: REST, address: t.cosmos } as any).catch(() => ({ live: false }));
+    if (!w.live) {
+      const msg = openEvmWindowMsg({ sender: t.cosmos, blocks: 1200, maxTxs: 40, maxValue: "5000000" } as any);
+      const res: any = await broadcastSdk(t, [msg], "sealed-orders: open EVM window");
+      if (res.code) return console.log(`window REFUSED ${res.code}: ${res.rawLog}`);
+      console.log(`EVM window opened for ${t.cosmos}: 1200 blocks, 40 txs, 5 QOR cap  ${EXPLORER_TX}${res.transactionHash}`);
+    } else console.log(`EVM window already live: ${w.remainingTxs} txs, ${w.remainingBlocks} blocks left`);
+
+    const file = join(DATA, "ledger.json");
+    if (!existsSync(file)) {
+      const EVM_RPC = process.env.QORE_EVM_RPC ?? "https://evm-testnet.qore.host";
+      const chain: Chain = { id: 9800, name: "qorechain-diana", nativeCurrency: { name: "QOR", symbol: "QOR", decimals: 18 }, rpcUrls: { default: { http: [EVM_RPC] } } };
+      const art = JSON.parse(readFileSync(new URL("../evm/ledgerArtifact.json", import.meta.url), "utf8"));
+      const wallet = createWalletClient({ chain, transport: http(EVM_RPC), account: privateKeyToAccount(t.privateKey as `0x${string}`) });
+      const pc = createPublicClient({ chain, transport: http(EVM_RPC) });
+      console.log("deploying the receipt ledger…");
+      const hash = await wallet.deployContract({ abi: art.abi, bytecode: art.bytecode, args: [t.evm, viemHex(identity().pq.publicKey)], gas: 4_000_000n });
+      const rcpt = await pc.waitForTransactionReceipt({ hash, timeout: 180_000 });
+      if (rcpt.status !== "success" || !rcpt.contractAddress) return console.log(`deploy failed: ${hash}`);
+      mkdirSync(DATA, { recursive: true });
+      writeFileSync(file, JSON.stringify({ address: rcpt.contractAddress, deployTx: hash, deployedAt: new Date().toISOString(), treasuryEvm: t.evm, agentPqKey: toHex(identity().pq.publicKey) }, null, 2));
+      console.log(`ledger deployed at ${rcpt.contractAddress}  evm tx ${hash}`);
+    } else console.log("ledger already deployed: " + JSON.parse(readFileSync(file, "utf8")).address);
+
+    // The rule must allow exactly one call: record(...) on this ledger. That is the
+    // narrowest authority that lets the agent write receipts and nothing else.
+    const l = JSON.parse(readFileSync(file, "utf8"));
+    const selector = toFunctionSelector("record(bytes32,address,uint256,bytes)");
+    const allowedCall = `${l.address}/0x${selector.slice(2)}`.toLowerCase();
+    const auths = (await fetchAuthenticators({ rest: REST, address: t.cosmos } as any)) as any[];
+    const me = auths.find((a) => a.pubkeyHex?.toLowerCase() === toHex(k.pk));
+    const rules = (await fetchSpendingRules({ rest: REST, address: t.cosmos } as any).catch(() => ({ rules: [] }))) as any;
+    const rule = (rules.rules ?? []).find((r: any) => r.id === "agent");
+    const callAllowed = (rule?.allowedEvmCalls ?? []).map((c: string) => c.toLowerCase()).includes(allowedCall);
+    if (!me || !me.permissions?.includes("evm") || !callAllowed) {
+      console.log("adding the evm permission to the agent's authenticator…");
+      if (me) await broadcastSdk(t, [revokeAuthenticatorMsg({ owner: t.cosmos, scheme: "ed25519", pubkey: k.pk } as any)], "revoke for relink");
+      const proof = signAuthenticatorLinkEd25519({ chainId: CHAIN_ID, account: t.cosmos, privateKey: k.sk } as any);
+      const msgs = linkAuthenticatorMsgs({
+        owner: t.cosmos, chainId: CHAIN_ID, ...(proof as any),
+        permissions: ["send", "evm"],
+        expiryUnix: Math.floor(Date.now() / 1000) + 24 * 3600,
+        label: "sealed-orders agent",
+        spendingRules: [{ id: "agent", enabled: true, perTxLimit: toUqor("10"), dailyLimit: toUqor("25"), allowedDenoms: ["uqor"], allowedEvmCalls: [allowedCall] }],
+      } as any);
+      const res: any = await broadcastSdk(t, msgs, "relink agent with send+evm");
+      console.log(res.code === 0 ? `agent re-linked: send + evm, allowed call ${allowedCall}  ${EXPLORER_TX}${res.transactionHash}` : `RELINK REFUSED ${res.code}: ${res.rawLog}`);
+    } else console.log("agent authenticator already has: " + me.permissions.join(", "));
   },
 
   async revoke() {

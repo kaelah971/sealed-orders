@@ -65,7 +65,7 @@ export function agentKey() {
 // ---------- broadcasting ----------
 
 /** SDK path: EthNativeSigner, hybrid by default ("classical" only for first key registration). */
-export async function broadcastSdk(acc: any, messages: any[], memo = "", mode: "hybrid" | "classical" = "hybrid") {
+export async function broadcastSdk(acc: any, messages: any[], memo = "", mode: "hybrid" | "classical" = "hybrid", gasOverride?: number) {
   const a = await getJson(`/cosmos/auth/v1beta1/accounts/${acc.cosmos}`);
   const base = a?.account?.base_account ?? a?.account ?? {};
   const signer = new EthNativeSigner(acc, { signMode: mode, rest: REST } as any);
@@ -78,11 +78,13 @@ export async function broadcastSdk(acc: any, messages: any[], memo = "", mode: "
     messages,
   };
   try {
-    let gasLimit = 800000;
-    try {
-      const sim = await (signer as any).simulate?.(transport, req);
-      if (sim) gasLimit = Math.ceil(Number(sim) * 1.4);
-    } catch { /* keep default */ }
+    let gasLimit = gasOverride ?? 800000;
+    if (!gasOverride) {
+      try {
+        const sim = await (signer as any).simulate?.(transport, req);
+        if (sim) gasLimit = Math.ceil(Number(sim) * 1.4);
+      } catch { /* keep default */ }
+    }
     const fee = { amount: [{ denom: "uqor", amount: String(Math.ceil(gasLimit * 0.15)) }], gas: String(gasLimit) };
     return await (signer as any).signAndBroadcast(transport, { ...req, fee });
   } finally {

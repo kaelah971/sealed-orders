@@ -103,6 +103,7 @@ function StatusBar({ s }: { s: Status | null }) {
       <Stat k="Agent key" v={s.authenticator?.linked ? "Linked" : s.authenticator ? "Revoked" : "Not linked"}
         sub={exp ? (left >= 1 ? `expires in ${left} h` : "expires soon") : ""} good={!!s.authenticator?.linked} />
       <Stat k="Mode" v={s.paused ? "Paused" : "Active"} sub={`next order #${s.nextNonce}`} good={!s.paused} />
+      <Stat k="Receipts" v={s.ledger ? "On chain" : "off"} sub={s.evmWindow ? `${short(s.ledger ?? "")} · ${s.evmWindow.txs} evm txs` : "no EVM window"} good={!!s.ledger && !!s.evmWindow} />
     </div>
   );
 }
@@ -210,6 +211,8 @@ function AgentLog({ log }: { log: LogEntry[] }) {
             <p className="why">{e.reason || (e.code ? REFUSAL[e.code] : "")}</p>
             {e.reply && <p className="reply">Agent replied: “{e.reply}”</p>}
             {e.txHash && <a href={`${EXPLORER}${e.txHash}`} target="_blank" rel="noreferrer">View transaction ↗</a>}
+            {e.receipt && <span className="receipt" title="The EVM ledger verified the agent's ML-DSA-87 signature with the pqcVerify precompile">PQ receipt on chain</span>}
+            {e.evmHash && e.evmHash !== e.txHash && <a href={`${EXPLORER}${e.evmHash}`} target="_blank" rel="noreferrer">EVM receipt ↗</a>}
           </li>
         ))}
       </ol>

@@ -99,6 +99,10 @@ export interface LogEntry {
   reason: string;
   orderHash?: string;
   txHash?: string;
+  /** Hash of the EVM transaction that recorded the receipt, when one was written. */
+  evmHash?: string;
+  /** True once the on-chain receipt ledger accepted the order. */
+  receipt?: boolean;
   reply?: string;
 }
 

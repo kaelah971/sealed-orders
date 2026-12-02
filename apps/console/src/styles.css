@@ -61,5 +61,6 @@ button.danger { background: #3a1417; border-color: #6b2027; color: #ffc9c9; }
 .sum { margin: 6px 0 2px; font-size: 14px; word-break: break-word; }
 .why { margin: 0; font-size: 13px; color: var(--muted); }
 .reply { margin: 6px 0 0; font-size: 13px; color: #cfd6df; font-style: italic; }
-.entry a { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--accent); }
+.entry a { display: inline-block; margin-top: 6px; margin-right: 12px; font-size: 12px; color: var(--accent); }
+.receipt { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--good); border: 1px solid #1f5a40; border-radius: 99px; padding: 1px 8px; }
 .foot { margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center; }

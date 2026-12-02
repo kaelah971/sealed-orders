@@ -72,6 +72,8 @@ export interface Status {
   authenticator: { linked: boolean; expiry: number; permissions: string[] } | null;
   limits: { perTx: string; daily: string } | null;
   payees: { address: string; label: string }[];
+  ledger: string | null;
+  evmWindow: { txs: number; blocks: number } | null;
 }
 
 export function buildOrder(p: { owner: string; agent: string; nonce: number; action: Order["action"]; ttlSec?: number }): Order {
