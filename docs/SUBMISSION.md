@@ -58,13 +58,16 @@ Sealed Orders splits those powers. The reading model (DeepSeek, or any OpenAI-co
 
 Try it without a wallet
 - /demo runs a second, isolated agent with its own owner key, treasury, ledger and limits. One click sends a real sealed order; four more run the attacks. Every action is a testnet transaction you can open on the explorer.
+- /watch is the injection debugger: every public message is scored before the model sees it, the spans that fired are highlighted, and each blocked attempt shows what a defenceless agent would have paid. A blocked message quarantines the open channel for five minutes.
+- /tx/<hash> reads any transaction from the testnet node, including the pqc_verify and transfer events.
 - /console is the owner's surface, where the wallet signs instead.
 
 How it works
 - Owner composes an order in the console, signs it in QoreX (keys never leave the wallet), and seals it to the agent's on-chain ML-KEM key.
 - The agent decrypts it, then runs a fixed set of checks: schema, binding, owner, hybrid signature verified against chain keys, freshness, replay, payee policy.
 - Payment goes out through the agent's ed25519 authenticator, which the owner linked with on-chain limits (10 QOR per payment, 25 QOR per day, 24 h expiry). A bug in the agent cannot exceed them.
-- After paying, the agent writes the order into an EVM contract that verifies its ML-DSA-87 signature with QoreChain's pqcVerify precompile. That write is bounded by the treasury's EVM authorisation window and by an authenticator rule that allows exactly one call: ledger.record(...).
+- After paying, the agent writes the order into an EVM contract that verifies its ML-DSA-87 signature with QoreChain's pqcVerify precompile and stores keccak256(signature), so the entry can be re-verified later. That write is bounded by the treasury's EVM authorisation window and by an authenticator rule that allows exactly one call: ledger.record(...).
+- Public text is screened by a deterministic detector before the model runs. High scores never reach the LLM; a blocked message quarantines the open channel for five minutes without ever pausing the owner's signed orders.
 - Per-payment and daily limits, pause/resume, revocation and the EVM window are owner-signed orders or chain state — never an API key.
 
 The open channel is the point: anyone can try to talk the agent into paying. It replies, but its hands are tied. The attack lab proves it in one click: prompt injection, forged seal, replay and tampering all end in REFUSED/IGNORED, and an owner-signed 50 QOR order is refused by the chain for exceeding the limit.
