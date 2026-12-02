@@ -1,7 +1,8 @@
 :root {
-  --bg: #0b0d10; --panel: #13161b; --panel-2: #191d23; --line: #262b33;
-  --text: #e8eaed; --muted: #8b939e; --accent: #c9a227; --accent-ink: #1a1405;
-  --good: #3ecf8e; --bad: #ff6b6b; --warn: #f5a524; --info: #6ea8fe;
+  --bg: #08090a; --panel: #0e1012; --panel-2: #14171a; --line: #23272c;
+  --text: #f2f4f6; --muted: #98a1ab; --accent: #c6f24e; --accent-ink: #0b0d08;
+  --accent-soft: rgba(198, 242, 78, .12); --accent-line: rgba(198, 242, 78, .28);
+  --good: #8ce06a; --bad: #ff6b6b; --warn: #f5c451; --info: #7db4ff;
   font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   color: var(--text); background: var(--bg);
 }
@@ -11,7 +12,7 @@ code, .mono, input { font-family: "JetBrains Mono", ui-monospace, Consolas, mono
 .app { max-width: 1280px; margin: 0 auto; padding: 20px 16px 40px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .brand { display: flex; gap: 14px; align-items: center; }
-.seal { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 22px; }
+.seal { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-size: 20px; }
 h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 14px; max-width: 560px; }
 .who { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); }

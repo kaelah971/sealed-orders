@@ -42,8 +42,8 @@ export function Demo() {
     <div className="landing">
       <Nav />
       <header className="demo-head">
-        <p className="eyebrow">Live demo · QoreChain testnet</p>
-        <h1>Send a real order. Then try to make it pay someone else.</h1>
+        <p className="eyebrow">Live demo · testnet</p>
+        <h1>Send a real payment.<br /><span style={{ color: "var(--accent)" }}>Then try to steal it back.</span></h1>
         <p className="lede">
           This is a copy of the agent with its own small wallet, so you can use it without connecting yours. Every button
           below sends a real testnet transaction — the payment, the receipts and the refusals are all on chain.

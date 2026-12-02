@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { REFUSAL, type LogEntry } from "@sealed-orders/protocol";
 import { AGENT, api, buildOrder, connectQorex, payAction, signSealSend, type LedgerView, type Status } from "./orders";
+import { Nav } from "./Landing";
 
 const EXPLORER = "https://explore.qore.network/tx/";
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-6)}` : "—");
@@ -49,16 +50,12 @@ export function App(): JSX.Element {
 
   return (
     <div className="app">
-      <header className="top">
-        <div className="brand">
-          <a href="/" className="back" title="Home">←</a>
-          <span className="seal" aria-hidden>◆</span>
-          <div>
-            <h1>Sealed Orders</h1>
-            <p>The AI agent that reads anything, but only obeys orders sealed to it and signed with your post-quantum key.</p>
-          </div>
+      <Nav />
+      <header className="top console-top">
+        <div className="console-title">
+          <h1>Owner console</h1>
+          <p>Sign with your wallet. No wallet? The <a href="/demo">demo</a> does not need one.</p>
         </div>
-        <a className="demo-link" href="/demo">No wallet? Run the demo →</a>
         {owner ? (
           <div className={`who ${isOwner ? "ok" : "warn"}`}>
             <span>{isOwner ? "Owner" : "Not the owner"}</span>

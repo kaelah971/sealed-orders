@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 70 1200 470" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="46%" r="46%">
+      <stop offset="0%" stop-color="#C6F24E" stop-opacity=".28"/>
+      <stop offset="55%" stop-color="#C6F24E" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#C6F24E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#31373E"/>
+      <stop offset="40%" stop-color="#1B2025"/>
+      <stop offset="100%" stop-color="#0B0D10"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C6F24E" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#C6F24E" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#C6F24E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wax" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E2FF8C"/>
+      <stop offset="100%" stop-color="#A6D63A"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C6F24E" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#C6F24E" stop-opacity=".65"/>
+      <stop offset="100%" stop-color="#C6F24E" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="drop" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="26" stdDeviation="26" flood-color="#000" flood-opacity=".7"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="600" cy="275" rx="440" ry="230" fill="url(#glow)"/>
+  <ellipse cx="600" cy="430" rx="230" ry="26" fill="#000" opacity=".65" filter="url(#blur)"/>
+
+  <!-- circuit lines -->
+  <path d="M80 330 H400" stroke="url(#line)"/>
+  <path d="M800 330 H1120" stroke="url(#line)"/>
+  <path d="M200 330 V250" stroke="#C6F24E" stroke-opacity=".2"/>
+  <path d="M1000 330 V250" stroke="#C6F24E" stroke-opacity=".2"/>
+  <path d="M290 330 L330 366" stroke="#C6F24E" stroke-opacity=".18"/>
+  <path d="M910 330 L870 366" stroke="#C6F24E" stroke-opacity=".18"/>
+
+  <!-- nodes -->
+  <g stroke="#3A4149">
+    <circle cx="150" cy="330" r="26" fill="#0E1012"/>
+    <circle cx="1050" cy="330" r="26" fill="#0E1012"/>
+    <circle cx="290" cy="390" r="20" fill="#0E1012"/>
+    <circle cx="910" cy="390" r="20" fill="#0E1012"/>
+  </g>
+  <path d="M140 338 l10-18 10 18 z" fill="#C6F24E"/>
+  <rect x="1040" y="321" width="20" height="17" rx="4" stroke="#C6F24E" fill="none"/>
+  <path d="M1040 325 l10 8 10-8" stroke="#C6F24E" fill="none"/>
+  <circle cx="290" cy="390" r="6" fill="#C6F24E"/>
+  <path d="M901 390 h18 M910 381 v18" stroke="#C6F24E" stroke-width="2.5"/>
+
+  <!-- stacked letters -->
+  <g filter="url(#drop)">
+    <rect x="452" y="196" width="296" height="196" rx="18" fill="url(#metal)" stroke="#3A4149" transform="rotate(-4 600 294)" opacity=".55"/>
+    <rect x="444" y="186" width="312" height="208" rx="20" fill="url(#metal)" stroke="#3A4149"/>
+    <path d="M444 200 L600 306 L756 200" stroke="#4B535C" stroke-width="1.5" fill="none"/>
+    <path d="M444 380 L556 300" stroke="#2E343B"/>
+    <path d="M756 380 L644 300" stroke="#2E343B"/>
+    <rect x="444" y="186" width="312" height="208" rx="20" fill="none" stroke="url(#rim)" opacity=".5"/>
+  </g>
+
+  <!-- wax seal -->
+  <circle cx="600" cy="330" r="54" fill="url(#wax)"/>
+  <circle cx="600" cy="330" r="54" fill="none" stroke="#0B0D08" stroke-opacity=".3" stroke-width="2.5"/>
+  <circle cx="600" cy="330" r="42" fill="none" stroke="#0B0D08" stroke-opacity=".2"/>
+  <path d="M600 308 a12 12 0 0 1 12 12 c0 5-3 9-6 11 l4 17 h-20 l4-17 c-3-2-6-6-6-11 a12 12 0 0 1 12-12 z" fill="#0B0D08" fill-opacity=".85"/>
+  <circle cx="600" cy="330" r="66" fill="none" stroke="#C6F24E" stroke-opacity=".18"/>
+
+  <!-- status chip -->
+  <g>
+    <rect x="486" y="418" width="228" height="38" rx="19" fill="#0B0D10" stroke="#2C3238"/>
+    <circle cx="508" cy="437" r="4.5" fill="#C6F24E"/>
+    <text x="524" y="442" fill="#A7B0BA" font-family="Segoe UI, Inter, sans-serif" font-size="13">waiting for your signature</text>
+  </g>
+
+  <path d="M340 150 l5 12 12 5 -12 5 -5 12 -5-12 -12-5 12-5z" fill="#C6F24E" opacity=".55"/>
+  <path d="M860 122 l4 9 9 4 -9 4 -4 9 -4-9 -9-4 9-4z" fill="#C6F24E" opacity=".4"/>
+  <path d="M760 470 l3 7 7 3 -7 3 -3 7 -3-7 -7-3 7-3z" fill="#C6F24E" opacity=".3"/>
+</svg>
