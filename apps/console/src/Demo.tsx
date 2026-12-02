@@ -42,19 +42,19 @@ export function Demo() {
     <div className="landing">
       <Nav />
       <header className="demo-head">
-        <p className="eyebrow">Live sandbox · QoreChain testnet</p>
-        <h1>Run a sealed order. Then try to break it.</h1>
+        <p className="eyebrow">Live demo · QoreChain testnet</p>
+        <h1>Send a real order. Then try to make it pay someone else.</h1>
         <p className="lede">
-          This is a second, isolated agent with its own owner key, treasury and ledger, funded for demos. You don't need a wallet,
-          and nothing here touches the production instance. Every button sends a real testnet transaction.
+          This is a copy of the agent with its own small wallet, so you can use it without connecting yours. Every button
+          below sends a real testnet transaction — the payment, the receipts and the refusals are all on chain.
         </p>
       </header>
 
       <section className="stats">
-        <div className="bigstat"><span className="k">Sandbox treasury</span><span className="v">{s ? s.treasuryBalance : "—"}</span><span className="sub">spent only by signed orders</span></div>
-        <div className="bigstat"><span className="k">Chain limits</span><span className="v">{s?.limits ? s.limits.perTx : "—"}</span><span className="sub">{s?.limits ? `${s.limits.daily} per day` : ""}</span></div>
-        <div className="bigstat"><span className="k">Sandbox owner</span><span className="v mono">{short(cfg?.owner)}</span><span className="sub">key held by this demo</span></div>
-        <div className="bigstat"><span className="k">Receipts</span><span className="v">{receipts ? receipts.count : "—"}</span><span className="sub">on the sandbox ledger</span></div>
+        <div className="bigstat"><span className="k">Wallet</span><span className="v">{s ? s.treasuryBalance : "—"}</span><span className="sub">spent only by signed orders</span></div>
+        <div className="bigstat"><span className="k">Max per payment</span><span className="v">{s?.limits ? s.limits.perTx : "—"}</span><span className="sub">{s?.limits ? `${s.limits.daily} per day, enforced by the chain` : ""}</span></div>
+        <div className="bigstat"><span className="k">Who it obeys</span><span className="v mono">{short(cfg?.owner)}</span><span className="sub">the demo owner's key</span></div>
+        <div className="bigstat"><span className="k">Orders paid</span><span className="v">{receipts ? receipts.count : "—"}</span><span className="sub">each with a receipt on chain</span></div>
       </section>
 
       {err && <div className="banner err" role="alert">{err}</div>}
@@ -64,8 +64,8 @@ export function Demo() {
         <div className="demo-col">
           <section className="panel">
             <span className="stepno">Step 1</span>
-            <h2>Send an order the agent will obey</h2>
-            <p className="sub">0.2 QOR from the sandbox treasury, signed by the sandbox owner's ML-DSA-87 key, sealed with ML-KEM-1024. Watch the pipeline and the chain.</p>
+            <h2>Pay someone</h2>
+            <p className="sub">The demo owner signs an order for 0.2 QOR and seals it to the agent. Watch it pass every check, pay, and leave a receipt on chain.</p>
             <button className="btn primary big" disabled={!!busy || !cfg?.enabled} onClick={() => run("Running a real sealed order", () => demoApi("/demo/order", {}))}>
               {busy ? "Working…" : "Send a sealed order"}
             </button>
@@ -74,8 +74,8 @@ export function Demo() {
 
           <section className="panel">
             <span className="stepno">Step 2</span>
-            <h2>Try to make it pay without the key</h2>
-            <p className="sub">Send the order above first: replay and tamper reuse its envelope.</p>
+            <h2>Now try to steal from it</h2>
+            <p className="sub">Four ways people really attack an agent. Run step 1 first — two of these reuse its envelope.</p>
             <div className="attack-btns">
               {ATTACKS.map(([k, t, d]) => (
                 <button key={k} className="btn" disabled={!!busy} title={d} onClick={() => run(`Running: ${t}`, () => demoApi(`/attack/${k}`, {}))}>
@@ -122,7 +122,7 @@ export function Demo() {
           </section>
 
           <p className="micro">
-            Want the real thing? The <a href="/console">owner console</a> signs with your own QoreX wallet instead of the sandbox key.
+            Want to be the owner? Open the <a href="/console">console</a> and sign with your own wallet instead of the demo key.
           </p>
         </div>
       </div>
