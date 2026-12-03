@@ -2,6 +2,10 @@
 
 **An AI agent you can safely give a wallet: it can read anything, but it can only pay when its owner signs — and the chain caps what it can spend.**
 
+[![Writ — technical explanation: a sentence is not an order, so the order is sealed and the chain caps it](docs/writ-technical.gif)](https://heywrit.vercel.app/writ-technical.mp4)
+
+*1:52 technical explanation (narrated). GitHub cannot play an MP4 inside a README, so the loop above is the inline preview — click it for the full video with sound.*
+
 Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI Agents** track. Project page: <https://build.qorechain.io/p/writ>.
 
 | What | Where |
