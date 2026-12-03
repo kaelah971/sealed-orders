@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postbuild": "node -e \"require('fs').copyFileSync('vercel.json','dist/vercel.json')\""
   },
   "dependencies": {
     "@qorechain/qoreseal": "^0.1.0",
