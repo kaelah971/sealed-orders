@@ -137,3 +137,7 @@
   border-radius: 999px; padding: 4px 10px;
 }
 .side .height i { width: 6px; height: 6px; border-radius: 99px; background: var(--good); display: inline-block; }
+
+/* the marketing page is not the app: no tab bar until you press "Open app" */
+.shell--landing .tabs { display: none; }
+.shell--landing .shell-main { padding-bottom: 48px; }
