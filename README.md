@@ -2,7 +2,7 @@
 
 **An AI agent you can safely give a wallet: it can read anything, but it can only pay when its owner signs — and the chain caps what it can spend.**
 
-Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI Agents** track.
+Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI Agents** track. Project page: <https://build.qorechain.io/p/writ>.
 
 | What | Where |
 |---|---|
