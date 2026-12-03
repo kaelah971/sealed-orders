@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "./orders";
-import { Nav } from "./Landing";
+import { Shell } from "./Shell";
 
 interface TxView {
   hash: string; code: number; height: string; time: string;
@@ -27,8 +27,8 @@ export function Tx() {
   const transfers = (tx?.events ?? []).filter((e) => e.type === "transfer" && e.attrs.some((a) => a.k === "msg_index"));
 
   return (
-    <div className="landing">
-      <Nav />
+    <Shell>
+    <div className="page">
       <header className="demo-head">
         <p className="eyebrow">( transaction · QoreChain testnet )</p>
         <h1>The chain's own record.</h1>
@@ -87,5 +87,6 @@ export function Tx() {
         )}
       </div>
     </div>
+    </Shell>
   );
 }

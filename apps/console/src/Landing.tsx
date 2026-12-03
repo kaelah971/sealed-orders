@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, connectQorex, type LedgerView, type Status } from "./orders";
+import { Height, Sheet, Shell } from "./Shell";
 
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-4)}` : "—");
 const qor = (u: string | number) => (Number(u) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
@@ -14,6 +15,7 @@ export function Landing() {
   }, []);
 
   return (
+    <Shell variant="landing">
     <div className="landing">
       <Nav />
 
@@ -178,6 +180,7 @@ export function Landing() {
         </div>
       </footer>
     </div>
+    </Shell>
   );
 }
 
@@ -207,31 +210,26 @@ function Step({ n, t, children }: { n: string; t: string; children: React.ReactN
   );
 }
 
-function Height() {
-  const [h, setH] = useState<number | null>(null);
-  useEffect(() => {
-    const load = () => fetch("/lcd/cosmos/base/tendermint/v1beta1/blocks/latest")
-      .then((r) => r.json()).then((j) => setH(Number(j.block?.header?.height ?? 0) || null)).catch(() => {});
-    load(); const t = setInterval(load, 8000); return () => clearInterval(t);
-  }, []);
-  return <span className="height" title="Current testnet block height" aria-label={`Testnet block height ${h ?? "loading"}`}><i />#{h ? h.toLocaleString("en-US") : "—"}</span>;
-}
-
 export function Nav() {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="nav">
-      <a className="brand" href="/">
-        <span className="seal" aria-hidden>◆</span>
-        <span>Writ</span>
-      </a>
-      <nav>
-        <a href="/demo">Demo</a>
-        <a href="/watch">Watch</a>
-        <a href="/console">Console</a>
-        <a href="/#record">The record</a>
-      </nav>
-      <Height />
-      <a className="solid nav-open" href="/demo">Open app</a>
-    </div>
+    <>
+      <div className="nav">
+        <a className="brand" href="/">
+          <span className="seal" aria-hidden>◆</span>
+          <span>Writ</span>
+        </a>
+        <nav aria-label="Main">
+          <a href="/demo">Demo</a>
+          <a href="/watch">Watch</a>
+          <a href="/console">Console</a>
+          <a href="/#record">The record</a>
+        </nav>
+        <Height />
+        <button className="nav-menu" aria-label="Open menu" aria-haspopup="dialog" onClick={() => setOpen(true)}>☰</button>
+        <a className="solid nav-open" href="/demo">Open app</a>
+      </div>
+      <Sheet open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }

@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => {
   const proxy = {
     "/lcd": { target, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/lcd/, "") },
     "/agent": { target: env.AGENT_URL || "http://127.0.0.1:8787", changeOrigin: true, rewrite: (p: string) => p.replace(/^\/agent/, "") },
+    // the sandbox agent mounts its routes under /demo-agent, so the prefix is kept
+    "/demo-agent": { target: env.DEMO_AGENT_URL || env.AGENT_URL || "http://127.0.0.1:8787", changeOrigin: true },
   };
   return {
     plugins: [react()],

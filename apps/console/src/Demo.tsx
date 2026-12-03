@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LogEntry } from "@writ/protocol";
 import { demoApi, type LedgerView, type Status } from "./orders";
-import { Nav } from "./Landing";
+import { Shell } from "./Shell";
 
 const EXPLORER = "/tx/";
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-4)}` : "—");
@@ -39,8 +39,8 @@ export function Demo() {
   const refusals = log.filter((e) => e.verdict === "REFUSED" || e.verdict === "IGNORED");
 
   return (
-    <div className="landing">
-      <Nav />
+    <Shell>
+    <div className="page">
       <header className="demo-head">
         <p className="eyebrow">Live demo · testnet</p>
         <h1>Send a real payment.<br /><span style={{ color: "var(--accent)" }}>Then try to steal it back.</span></h1>
@@ -130,6 +130,7 @@ export function Demo() {
         </div>
       </div>
     </div>
+    </Shell>
   );
 }
 

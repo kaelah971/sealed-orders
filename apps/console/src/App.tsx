@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { REFUSAL, type LogEntry } from "@writ/protocol";
 import { AGENT, api, buildOrder, connectQorex, payAction, signSealSend, type LedgerView, type Status } from "./orders";
-import { Nav } from "./Landing";
+import { Shell } from "./Shell";
 
 const EXPLORER = "/tx/";
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-6)}` : "—");
@@ -49,8 +49,8 @@ export function App(): JSX.Element {
   }
 
   return (
+    <Shell>
     <div className="app">
-      <Nav />
       <header className="top console-top">
         <div className="console-title">
           <h1>Owner console</h1>
@@ -99,6 +99,7 @@ export function App(): JSX.Element {
         QoreChain testnet (diana) · ML-KEM-1024 sealing · ML-DSA-87 + secp256k1 owner signatures · on-chain spending rules
       </footer>
     </div>
+    </Shell>
   );
 }
 

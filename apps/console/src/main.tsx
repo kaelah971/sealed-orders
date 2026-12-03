@@ -1,5 +1,6 @@
 import "./styles.css";
 import "./product.css";
+import "./shell.css";
 import "./tx.css";
 import "./watch.css";
 import React from "react";
