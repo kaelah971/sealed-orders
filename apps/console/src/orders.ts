@@ -64,12 +64,34 @@ async function signArbitrary(chainId: string, signer: string, data: string): Pro
 }
 
 export async function api<T = any>(path: string, body?: unknown, base = AGENT): Promise<T> {
-  const r = await fetch(`${base}${path}`, body === undefined ? undefined : {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error ?? `agent returned ${r.status}`);
+  let r: Response;
+  try {
+    r = await fetch(`${base}${path}`, body === undefined ? undefined : {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+  } catch {
+    // offline, DNS, refused — never surface "Failed to fetch" to a person
+    throw new Error("Can't reach the agent. Check your connection, then try again.");
+  }
+  const j = await r.json().catch(() => null as any);
+  if (!r.ok) {
+    const detail = j && typeof j === "object" ? (j as any).error : null;
+    throw new Error(
+      detail ??
+        (r.status >= 500
+          ? `The agent isn't responding (HTTP ${r.status}). It may be restarting — try again in a moment.`
+          : `That request was refused (HTTP ${r.status}).`),
+    );
+  }
+  if (j === null) throw new Error("The agent sent an answer that isn't JSON. Check the proxy in front of it.");
   return j as T;
+}
+
+/** The agent (or a proxy in front of it) can hand back an error object where a
+ *  list belongs. Callers map over the result, so a stray object used to crash
+ *  the page — take the empty list instead. */
+export function asList<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
 }
 
 export interface LedgerView {

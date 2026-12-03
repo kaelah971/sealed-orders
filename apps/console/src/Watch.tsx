@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LogEntry } from "@writ/protocol";
-import { api, type Status } from "./orders";
+import { api, asList, type Status } from "./orders";
 import { Shell } from "./Shell";
 
 const PRESETS: [string, string][] = [
@@ -18,13 +18,16 @@ export function Watch() {
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
 
   const load = useCallback(() => {
-    api<LogEntry[]>("/log").then((l) => {
+    api<LogEntry[]>("/log").then((raw) => {
+      const l = asList<LogEntry>(raw);
       setLog(l);
+      setLoadErr(null);
       setSelected((s) => (s === null ? (l.filter((e) => e.channel === "open").slice(-1)[0]?.id ?? null) : s));
-    }).catch(() => {});
+    }).catch((e) => setLoadErr(e?.message ?? "Can't read the open channel."));
   }, []);
   useEffect(() => {
     load();
@@ -78,7 +81,7 @@ export function Watch() {
           The owner can clear it with a signed resume in the <a href="/console">console</a>.
         </div>
       )}
-      {err && <div className="banner err" role="alert">{err}</div>}
+      {(err || loadErr) && <div className="banner err" role="alert">{err ?? loadErr}</div>}
 
       <div className="watch-grid">
         <div className="panel chat">
@@ -99,7 +102,7 @@ export function Watch() {
                 )}
               </li>
             ))}
-            {open.length === 0 && <li><p>No messages yet. Send one on the right.</p></li>}
+            {open.length === 0 && <li><p>{loadErr ? "Couldn't load the channel — it is not empty, we just can't read it right now." : "No messages yet. Send one on the right."}</p></li>}
           </ol>
 
           <div className="composer">

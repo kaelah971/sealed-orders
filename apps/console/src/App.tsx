@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { REFUSAL, type LogEntry } from "@writ/protocol";
-import { AGENT, api, buildOrder, connectQorex, payAction, signSealSend, type LedgerView, type Status } from "./orders";
+import { AGENT, api, asList, buildOrder, connectQorex, payAction, signSealSend, type LedgerView, type Status } from "./orders";
 import { Shell } from "./Shell";
 
 const EXPLORER = "/tx/";
@@ -12,14 +12,20 @@ export function App(): JSX.Element {
   const [log, setLog] = useState<LogEntry[]>([]);
   const [receipts, setReceipts] = useState<LedgerView | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [statusErr, setStatusErr] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const refresh = useCallback(() => api<Status>("/status").then(setStatus).catch((e) => setErr(e.message)), []);
+  const refresh = useCallback(
+    () => api<Status>("/status")
+      .then((s) => { setStatus(s); setStatusErr(null); })
+      .catch((e) => setStatusErr(e?.message ?? "Can't reach the agent.")),
+    [],
+  );
   const loadReceipts = useCallback(() => api<LedgerView>("/ledger").then(setReceipts).catch(() => {}), []);
 
   useEffect(() => {
     refresh();
-    api<LogEntry[]>("/log").then(setLog).catch(() => {});
+    api<LogEntry[]>("/log").then((l) => setLog(asList<LogEntry>(l))).catch(() => {});
     // SSE is the fast path; polling keeps the log live behind proxies that buffer streams.
     const poll = setInterval(() => { api<LogEntry[]>("/log").then(setLog).catch(() => {}); }, 3000);
     const es = new EventSource(`${AGENT}/events`);
@@ -66,7 +72,7 @@ export function App(): JSX.Element {
         )}
       </header>
 
-      <StatusBar s={status} />
+      <StatusBar s={status} error={statusErr} onRetry={refresh} />
 
       {status?.quarantine && (
         <div className="banner warn" role="status">
@@ -88,7 +94,7 @@ export function App(): JSX.Element {
           <PayeeBook status={status} disabled={!!busy} refresh={refresh} onChange={(v) => setStatus((s) => (s ? { ...s, payees: v } : s))} />
           <AttackLab disabled={!!busy} canOverspend={isOwner}
             onAttack={(k) => run(`Running attack: ${k}…`, () => api(`/attack/${k}`, {}))}
-            onOverspend={() => run("Owner-signed order above the chain limit…", () => sendOrder(payAction(status!.payees[0]?.address ?? status!.agent, "50", "over the limit", true)))} />
+            onOverspend={() => run("Owner-signed order above the chain limit…", () => sendOrder(payAction(status?.payees?.[0]?.address ?? status!.agent, "50", "over the limit", true)))} />
         </section>
         <section className="col col-c">
           <AgentLog log={log} />
@@ -103,8 +109,13 @@ export function App(): JSX.Element {
   );
 }
 
-function StatusBar({ s }: { s: Status | null }) {
-  if (!s) return <div className="status">Connecting to agent…</div>;
+function StatusBar({ s, error, onRetry }: { s: Status | null; error: string | null; onRetry: () => void }) {
+  if (!s) return (
+    <div className="status-empty" role="status">
+      <p>{error ? "The agent isn't answering right now — the console is read-only until it does." : "Connecting to the agent…"}</p>
+      {error && <button className="ghost" onClick={onRetry}>Try again</button>}
+    </div>
+  );
   const exp = s.authenticator ? new Date(s.authenticator.expiry * 1000) : null;
   const left = exp ? Math.round((exp.getTime() - Date.now()) / 3_600_000) : 0;
   return (
@@ -117,7 +128,7 @@ function StatusBar({ s }: { s: Status | null }) {
         sub={exp ? (left >= 1 ? `expires in ${left} h` : "expires soon") : ""} good={!!s.authenticator?.linked} />
       <Stat k="Mode" v={s.paused ? "Paused" : "Active"} sub={`next order #${s.nextNonce}`} good={!s.paused} />
       <Stat k="Open channel" v={s.quarantine ? "Quarantined" : "Open"} sub={s.quarantine ? `until ${new Date(s.quarantine.until).toLocaleTimeString()}` : "anyone can write"} good={!s.quarantine} />
-      <Stat k="Receipts" v={s.ledger ? "On chain" : "off"} sub={s.evmWindow ? `${short(s.ledger ?? "")} · ${s.evmWindow.txs} evm txs` : "no EVM window"} good={!!s.ledger && !!s.evmWindow} />
+      <Stat k="Receipts" v={s.ledger ? "On chain" : "off"} sub={s.evmWindow ? `${short(s.ledger ?? "")} · ${s.evmWindow.txs} evm txs` : s.ledger ? "no EVM window yet" : "agent has no ledger"} good={!!s.ledger} />
     </div>
   );
 }
@@ -136,7 +147,7 @@ function OrderComposer({ disabled, onSend, status }: { disabled: boolean; status
   const [to, setTo] = useState("");
   const [qor, setQor] = useState("1");
   const [memo, setMemo] = useState("");
-  const known = useMemo(() => status?.payees.some((p) => p.address === to.trim()), [status, to]);
+  const known = useMemo(() => status?.payees?.some((p) => p.address === to.trim()) ?? false, [status, to]);
   const [confirmNew, setConfirmNew] = useState(false);
   const [sentence, setSentence] = useState("");
   const [draftNote, setDraftNote] = useState<string | null>(null);
@@ -158,7 +169,13 @@ function OrderComposer({ disabled, onSend, status }: { disabled: boolean; status
     <div className="card">
       <h2>Sealed order</h2>
       <p className="hint">Signed in QoreX, encrypted to the agent's on-chain key, then checked by the agent and limited by the chain.</p>
-      <label>Draft from a sentence<input value={sentence} onChange={(e) => setSentence(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); draft(); } }} placeholder={status?.llm ? "pay 2 QOR to qor1… for the design work" : "no model configured — the text still needs an address and an amount"} spellCheck={false} /></label>
+      <label>Draft from a sentence<input value={sentence} onChange={(e) => setSentence(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); draft(); } }} placeholder={
+          !status
+            ? "waiting for the agent…"
+            : status.llm
+              ? "pay 2 QOR to qor1… for the design work"
+              : "no model configured — the text still needs an address and an amount"
+        } spellCheck={false} /></label>
       <button className="ghost" disabled={drafting || !sentence.trim()} onClick={draft}>{drafting ? "Drafting…" : "Draft fields"}</button>
       {draftNote && <p className="draft">{draftNote}</p>}
       <label>Pay to<input value={to} onChange={(e) => setTo(e.target.value)} placeholder="qor1…" list="payees" spellCheck={false} /></label>
@@ -173,7 +190,9 @@ function OrderComposer({ disabled, onSend, status }: { disabled: boolean; status
           New payee. I checked every character of this address (address-poisoning protection).
         </label>
       )}
-      <button className="primary" disabled={disabled || !to.trim() || (!known && !confirmNew)} onClick={() => onSend(to, qor, memo, !known)}>
+      <button className="primary" disabled={disabled || !to.trim() || (!known && !confirmNew)}
+        title={disabled ? "Connect QoreX to sign — the demo needs no wallet" : undefined}
+        onClick={() => onSend(to, qor, memo, !known)}>
         Sign &amp; seal with QoreX
       </button>
     </div>
@@ -185,7 +204,9 @@ function OwnerControls({ disabled, paused, onPause, onResume }: { disabled: bool
     <div className="card">
       <h2>Kill switch</h2>
       <p className="hint">A signed, sealed order like any other, so nobody but you can pause or resume the agent.</p>
-      {paused ? <button disabled={disabled} onClick={onResume}>Resume agent</button> : <button className="danger" disabled={disabled} onClick={onPause}>Pause agent</button>}
+      {paused
+        ? <button disabled={disabled} title={disabled ? "Connect QoreX to resume" : undefined} onClick={onResume}>Resume agent</button>
+        : <button className="danger" disabled={disabled} title={disabled ? "Connect QoreX to pause" : undefined} onClick={onPause}>Pause agent</button>}
     </div>
   );
 }
@@ -227,14 +248,15 @@ function AttackLab({ disabled, canOverspend, onAttack, onOverspend }: { disabled
 
 function Receipts({ view }: { view: LedgerView | null }) {
   if (!view?.address) return null;
+  const entries = view.entries ?? [];
   const qor = (uqor: string) => (Number(uqor) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
   return (
     <div className="card receipts">
       <h2>On-chain receipts <span className="live">{view.count} total</span></h2>
       <p className="hint">Read from the EVM ledger, not from the agent: <a href={`https://explore.qore.network/address/${view.address}`} target="_blank" rel="noreferrer">{short(view.address)} ↗</a></p>
-      {view.entries.length === 0 && <p className="hint">No orders recorded yet.</p>}
+      {entries.length === 0 && <p className="hint">No orders recorded yet.</p>}
       <ol>
-        {view.entries.map((e) => (
+        {entries.map((e) => (
           <li key={e.orderHash} title={e.sigHash ? `signature hash ${e.sigHash}` : undefined}>
             <code>{e.orderHash.slice(0, 10)}…</code>
             <span>{qor(e.amount)} QOR</span>

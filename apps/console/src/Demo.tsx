@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LogEntry } from "@writ/protocol";
-import { demoApi, type LedgerView, type Status } from "./orders";
+import { asList, demoApi, type LedgerView, type Status } from "./orders";
 import { Shell } from "./Shell";
 
 const EXPLORER = "/tx/";
@@ -24,7 +24,7 @@ export function Demo() {
   const load = useCallback(() => {
     demoApi<Status>("/status").then(setS).catch((e) => setErr(e.message));
     demoApi<{ enabled: boolean; owner: string | null }>("/demo/config").then(setCfg).catch(() => {});
-    demoApi<LogEntry[]>("/log").then(setLog).catch(() => {});
+    demoApi<LogEntry[]>("/log").then((l) => setLog(asList<LogEntry>(l))).catch(() => {});
     demoApi<LedgerView>("/ledger").then(setReceipts).catch(() => {});
   }, []);
 
@@ -35,7 +35,7 @@ export function Demo() {
     try { await fn(); } catch (e: any) { setErr(e?.message ?? String(e)); } finally { setBusy(null); load(); }
   }
 
-  const order = log.find((e) => e.channel === "sealed" && e.verdict === "EXECUTED");
+  const order = log.slice().reverse().find((e) => e.channel === "sealed" && e.verdict === "EXECUTED");
   const refusals = log.filter((e) => e.verdict === "REFUSED" || e.verdict === "IGNORED");
 
   return (
@@ -72,7 +72,14 @@ export function Demo() {
             <button className="btn primary big" disabled={!!busy || !cfg?.enabled} onClick={() => run("Running a real sealed order", () => demoApi("/demo/order", {}))}>
               {busy ? "Working…" : "Send a sealed order"}
             </button>
-            {order && <Result e={order} note="Executed: decrypted, signature verified against the chain, paid, and recorded on the EVM ledger." />}
+            {order && (
+              <Result
+                e={order}
+                note={order.receipt
+                  ? "Executed: decrypted, signature verified against the chain, paid, and recorded on the EVM ledger."
+                  : "Executed: decrypted, signature verified, paid. The EVM receipt is still being written — the ledger on the right is the source of truth."}
+              />
+            )}
           </section>
 
           <section className="panel">

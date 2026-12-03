@@ -80,3 +80,8 @@ button.danger { background: #3a1417; border-color: #6b2027; color: #ffc9c9; }
 .receipts li .to { color: var(--muted); }
 .receipts li time { margin-left: auto; }
 
+
+/* the status strip before the agent has answered */
+.status-empty { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 18px 0 12px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; }
+.status-empty p { margin: 0; }
+.status-empty button { margin: 0; }

@@ -21,10 +21,11 @@ export function Tx() {
     api<TxView>(`/tx?hash=${encodeURIComponent(hash)}`).then((t) => (t.error ? setErr(t.error) : setTx(t))).catch((e) => setErr(e.message));
   }, [hash]);
 
-  const failed = tx?.events?.some((e) => e.type === "abstractaccount_execution_failed");
-  const verified = tx?.events?.some((e) => e.type === "pqc_hybrid_verify");
+  const events = tx?.events ?? [];
+  const failed = events.some((e) => e.type === "abstractaccount_execution_failed");
+  const verified = events.some((e) => e.type === "pqc_hybrid_verify");
   // the payment transfers carry msg_index; the fee transfer to the collector does not
-  const transfers = (tx?.events ?? []).filter((e) => e.type === "transfer" && e.attrs.some((a) => a.k === "msg_index"));
+  const transfers = events.filter((e) => e.type === "transfer" && e.attrs.some((a) => a.k === "msg_index"));
 
   return (
     <Shell>
@@ -50,13 +51,13 @@ export function Tx() {
                 <div><dt>Block</dt><dd>{tx.height}</dd></div>
                 <div><dt>Time</dt><dd>{new Date(tx.time).toLocaleString()}</dd></div>
                 <div><dt>Gas used</dt><dd>{tx.gasUsed} / {tx.gasWanted}</dd></div>
-                <div><dt>Fee</dt><dd>{tx.fee.map((f) => `${(Number(f.amount) / 1e6).toFixed(6)} QOR`).join(", ") || "—"}</dd></div>
+                <div><dt>Fee</dt><dd>{(tx.fee ?? []).map((f) => `${(Number(f.amount) / 1e6).toFixed(6)} QOR`).join(", ") || "—"}</dd></div>
               </dl>
               {tx.memo && <p className="tx-memo"><span>memo</span><code>{tx.memo}</code></p>}
-              <p className="tx-msgs">{tx.messages.map((m) => m.split(".").pop()).join(" · ")}</p>
+              <p className="tx-msgs">{(tx.messages ?? []).map((m) => m.split(".").pop()).join(" · ")}</p>
               {failed && (
                 <p className="tx-fail">
-                  {tx.events.find((e) => e.type === "abstractaccount_execution_failed")?.attrs.find((a) => a.k === "reason")?.v}
+                  {events.find((e) => e.type === "abstractaccount_execution_failed")?.attrs.find((a) => a.k === "reason")?.v}
                 </p>
               )}
               {transfers.map((t, i) => (
@@ -70,7 +71,7 @@ export function Tx() {
             <div className="panel">
               <h2>Events</h2>
               <ul className="tx-events">
-                {tx.events.map((e, i) => (
+                {events.map((e, i) => (
                   <li key={i}>
                     <span className="ev-type">{e.type}</span>
                     <span className="ev-attrs">{e.attrs.filter((a) => a.v && a.v.length < 90).slice(0, 4).map((a) => `${a.k}=${a.v}`).join(" · ")}</span>
