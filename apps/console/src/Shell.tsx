@@ -23,6 +23,7 @@ const GROUPS: Group[] = [
       { href: "/#how", label: "How it works", dot: "green", icon: "list", hint: "The four checks an order has to pass" },
       { href: "/#receipts", label: "Proof & receipts", dot: "pink", icon: "receipt", hint: "What the chain recorded, not what the agent says" },
       { href: "/#record", label: "The record", dot: "sand", icon: "book", hint: "The incidents Writ exists to prevent" },
+      { href: "/#faq", label: "FAQ", dot: "grey", icon: "doc", hint: "The questions a reviewer asks first" },
     ],
   },
   {
@@ -57,6 +58,15 @@ function isActive(href: string): boolean {
 
 export function Shell({ children, variant = "app" }: { children: ReactNode; variant?: "app" | "landing" }) {
   const [open, setOpen] = useState(false);
+  const [, bump] = useState(0);
+  useHashScroll();
+
+  // hash changes don't re-render on their own, so the active pill would go stale
+  useEffect(() => {
+    const onHash = () => bump((n) => n + 1);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   return (
     <div className={`shell shell--${variant}`}>
       <Sidebar />
@@ -129,6 +139,14 @@ function Sidebar() {
 
 function Link({ item }: { item: Item }) {
   const active = isActive(item.href);
+  const jump = () => {
+    const [, section] = item.href.split("#");
+    if (!section) return;
+    // same page, same hash: the browser has nothing to do, so scroll ourselves
+    if ((item.href.split("#")[0] || "/") === path() && hash() === `#${section}`) {
+      document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
   return (
     <a
       className={`side-link${active ? " on" : ""}`}
@@ -137,6 +155,7 @@ function Link({ item }: { item: Item }) {
       aria-current={active ? "page" : undefined}
       target={item.external ? "_blank" : undefined}
       rel={item.external ? "noreferrer" : undefined}
+      onClick={jump}
     >
       <span className={`dot ${item.dot}`} aria-hidden />
       <span className="side-label">{item.label}</span>
@@ -178,6 +197,30 @@ function Tabs({ onMore }: { onMore: () => void }) {
       </button>
     </nav>
   );
+}
+
+/** Restore fragment scrolling in a client-rendered page: the browser looks for
+ *  #how before the landing has mounted, finds nothing, and leaves you at the top. */
+function useHashScroll() {
+  useEffect(() => {
+    let late = 0;
+    const go = () => {
+      const id = window.location.hash.slice(1);
+      if (!id) return;
+      let tries = 0;
+      const attempt = () => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ block: "start" });
+        else if (tries++ < 24) window.setTimeout(attempt, 60);
+      };
+      attempt();
+      window.clearTimeout(late);
+      late = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 500);
+    };
+    go();
+    window.addEventListener("hashchange", go);
+    return () => { window.removeEventListener("hashchange", go); window.clearTimeout(late); };
+  }, []);
 }
 
 /** Live testnet block height — the one number that proves the chain is up. */

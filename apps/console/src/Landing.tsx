@@ -145,6 +145,57 @@ export function Landing() {
         </p>
       </section>
 
+      <section className="section small" id="faq">
+        <h2>Questions people ask first</h2>
+        <p className="sub">Short answers, each one checkable on chain.</p>
+        <Faq
+          items={[
+            [
+              "Why QoreChain?",
+              <>
+                It verifies <strong>ML-DSA-87</strong> inside a precompile and keeps spending limits in the account
+                module, so both halves of the promise — this is the owner's signature, and this is the most it may
+                spend — are enforced by the chain instead of by the agent. Its EVM lane is where each receipt lands.
+              </>,
+            ],
+            [
+              "How is this different from a spending limit written into the agent?",
+              <>
+                A limit in code is code the agent can reach, and the same model that reads hostile text is the one
+                that would enforce it. Here the agent holds no signing key at all: it can read anything and still
+                cannot pay. The cap lives in <code>x/abstractaccount</code>, out of reach of the model.
+              </>,
+            ],
+            [
+              "What happens if someone steals the agent's key?",
+              <>
+                They can read messages and nothing else. Only an order signed by the owner's key and sealed to that
+                agent is accepted; a stolen key cannot produce one. Forged, replayed and tampered envelopes are all
+                refused — you can run those four attacks yourself in the <a href="/demo">demo</a>.
+              </>,
+            ],
+            [
+              "What is actually running on the testnet today?",
+              <>
+                Real payments (not mock-ups), the kill switch, the quarantine on the open channel, and a receipt on
+                the EVM ledger for every executed order. The agent is live on QoreChain diana; the console reads its
+                status from the agent and the ledger from the chain.
+              </>,
+            ],
+            [
+              "Can I check it myself?",
+              <>
+                Yes: <a href="/#receipts">the receipts</a> come from the chain, not from the agent, and every entry
+                links to a transaction you can open in the explorer. The source is{" "}
+                <a href="https://github.com/kaelah971/writ" target="_blank" rel="noreferrer">on GitHub</a>, and the
+                project page is{" "}
+                <a href="https://build.qorechain.io/p/writ" target="_blank" rel="noreferrer">build.qorechain.io/p/writ</a>.
+              </>,
+            ],
+          ]}
+        />
+      </section>
+
       <footer className="foot">
         <div className="cols">
           <div>
@@ -181,6 +232,24 @@ export function Landing() {
       </footer>
     </div>
     </Shell>
+  );
+}
+
+function Faq({ items }: { items: [string, React.ReactNode][] }) {
+  return (
+    <div className="faq">
+      {items.map(([q, a]) => (
+        <details className="faq-item" key={q}>
+          <summary>
+            {q}
+            <svg className="chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+          <div className="faq-a">{a}</div>
+        </details>
+      ))}
+    </div>
   );
 }
 

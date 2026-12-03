@@ -222,3 +222,24 @@ button.primary { background: var(--accent); color: var(--accent-ink); }
 .evidence-card p { margin: 0 0 16px; color: #98a1ab; font-size: 14px; line-height: 1.6; }
 .ev-src a { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #7d8792; text-decoration: none; margin-right: 16px; }
 .ev-src a:hover { color: var(--accent); }
+
+/* FAQ accordion */
+.faq { max-width: 780px; margin: 26px auto 0; border-top: 1px solid #1b1f23; }
+.faq-item { border-bottom: 1px solid #1b1f23; }
+.faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 18px 2px; cursor: pointer; list-style: none;
+  font-size: 17px; font-weight: 600; letter-spacing: -.01em; color: var(--text);
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:hover { color: var(--accent); }
+.faq .chev { flex: none; color: #6f7882; transition: transform .18s ease; }
+.faq summary:hover .chev { color: var(--accent); }
+.faq-item[open] .chev { transform: rotate(180deg); }
+.faq-a { padding: 0 2px 20px; max-width: 64ch; font-size: 15px; line-height: 1.65; color: #a7b0ba; }
+.faq-a strong { color: var(--text); }
+.faq-a code { font-size: 13px; color: #cfd6df; }
+.faq-a a { color: var(--accent); }
+
+/* fragment targets clear the floating pill nav and the sidebar heading */
+.section, .faq { scroll-margin-top: 96px; }
