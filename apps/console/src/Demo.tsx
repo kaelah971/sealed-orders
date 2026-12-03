@@ -44,9 +44,12 @@ export function Demo() {
       <header className="demo-head">
         <p className="eyebrow">Live demo · testnet</p>
         <h1>Send a real payment.<br /><span style={{ color: "var(--accent)" }}>Then try to steal it back.</span></h1>
-        <p className="lede">
+        <p className="lede" style={{ marginBottom: 8 }}>
           This is a copy of the agent with its own small wallet, so you can use it without connecting yours. Every button
           below sends a real testnet transaction — the payment, the receipts and the refusals are all on chain.
+        </p>
+        <p className="micro" style={{ marginTop: 0 }}>
+          Want to sign with your own wallet? <a href="/console">Open the owner console →</a>
         </p>
       </header>
 

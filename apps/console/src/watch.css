@@ -55,3 +55,6 @@
 .payee-add { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 6px; }
 .payee-add input { min-width: 0; }
 @media (max-width: 560px) { .payee-add { grid-template-columns: 1fr; } }
+.nav .nav-open { padding: 9px 16px; border-radius: 999px; background: #0b0d08; color: #f4f5f1; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.nav .nav-open:hover { background: #1a1d17; }
+@media (max-width: 520px) { .nav .nav-open { padding: 8px 13px; font-size: 12px; } }
