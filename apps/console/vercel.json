@@ -9,6 +9,10 @@
       "destination": "https://sealed-agent.paywiththence.cv/:path*"
     },
     {
+      "source": "/qday",
+      "destination": "/index.html"
+    },
+    {
       "source": "/demo-agent/:path*",
       "destination": "https://sealed-agent.paywiththence.cv/demo-agent/:path*"
     },

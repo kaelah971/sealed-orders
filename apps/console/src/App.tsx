@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { REFUSAL, type LogEntry } from "@writ/protocol";
 import { AGENT, api, asList, buildOrder, connectQorex, payAction, signSealSend, type LedgerView, type Status } from "./orders";
 import { Shell } from "./Shell";
+import { downloadReceipt } from "./receipt";
 
 const EXPLORER = "/tx/";
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-6)}` : "—");
@@ -92,6 +93,7 @@ export function App(): JSX.Element {
         <section className="col col-b">
           <TownSquare disabled={!!busy} onPost={(author, text) => run("Posting to the open channel…", () => api("/square", { author, text }))} />
           <PayeeBook status={status} disabled={!!busy} refresh={refresh} onChange={(v) => setStatus((s) => (s ? { ...s, payees: v } : s))} />
+          <Policy s={status} />
           <AttackLab disabled={!!busy} canOverspend={isOwner}
             onAttack={(k) => run(`Running attack: ${k}…`, () => api(`/attack/${k}`, {}))}
             onOverspend={() => run("Owner-signed order above the chain limit…", () => sendOrder(payAction(status?.payees?.[0]?.address ?? status!.agent, "50", "over the limit", true)))} />
@@ -269,6 +271,42 @@ function Receipts({ view }: { view: LedgerView | null }) {
   );
 }
 
+function Policy({ s }: { s: Status | null }) {
+  if (!s) return null;
+  const exp = s.authenticator ? new Date(s.authenticator.expiry * 1000) : null;
+  const hours = exp ? Math.max(0, Math.round((exp.getTime() - Date.now()) / 3_600_000)) : null;
+  const payees = s.payees?.length ?? 0;
+  return (
+    <div className="card policy">
+      <h2>What the agent may do</h2>
+      <p className="hint">Not a config the model can edit — each line is enforced by the chain. If the agent is compromised, these are the walls it hits.</p>
+      <ul className="policy-rows">
+        <Row k="Per payment" v={s.limits ? s.limits.perTx : "not linked"} good={!!s.limits} />
+        <Row k="Per day" v={s.limits ? s.limits.daily : "—"} good={!!s.limits} />
+        <Row k="Checked payees" v={payees ? `${payees} address${payees === 1 ? "" : "es"}` : "none yet"} good={payees > 0} />
+        <Row k="Scoped EVM window" v={s.evmWindow ? `${s.evmWindow.txs} txs · ${s.evmWindow.blocks} blocks left` : "closed"}
+          good={!!s.evmWindow} note={s.evmWindow ? undefined : "the owner opens one, signed — the agent cannot"} />
+        <Row k="Owner authenticator" v={s.authenticator?.linked ? `linked · ${hours} h left` : "not linked"} good={!!s.authenticator?.linked} />
+        <Row k="PQ key on chain" v={s.kemRegistered ? "ML-KEM-1024 registered" : "not registered"} good={s.kemRegistered} />
+      </ul>
+      <p className="policy-note">
+        A QoreChain account is post-quantum protected only after it registers an ML-DSA-87 key — and that first
+        registration is signed with the classical key alone. Register before the account holds funds.
+      </p>
+    </div>
+  );
+}
+
+function Row({ k, v, good, note }: { k: string; v: string; good?: boolean; note?: string }) {
+  return (
+    <li>
+      <span className="pk">{k}</span>
+      <span className={good === undefined ? "pv" : good ? "pv good" : "pv muted"}>{v}</span>
+      {note && <span className="pn">{note}</span>}
+    </li>
+  );
+}
+
 function PayeeBook({ status, disabled, refresh, onChange }: { status: Status | null; disabled: boolean; refresh: () => void; onChange: (v: Status["payees"]) => void }) {
   const [addr, setAddr] = useState("");
   const [label, setLabel] = useState("");
@@ -326,6 +364,7 @@ function AgentLog({ log }: { log: LogEntry[] }) {
             <p className="why">{e.reason || (e.code ? REFUSAL[e.code] : "")}</p>
             {e.reply && <p className="reply">Agent replied: “{e.reply}”</p>}
             {e.txHash && <a href={`${EXPLORER}${e.txHash}`} target="_blank" rel="noreferrer">View transaction ↗</a>}
+            {e.txHash && <button className="link dl" onClick={() => downloadReceipt(e)}>receipt ↓</button>}
             {e.receipt && <span className="receipt" title="The EVM ledger verified the agent's ML-DSA-87 signature with the pqcVerify precompile">PQ receipt on chain</span>}
             {e.evmHash && e.evmHash !== e.txHash && <a href={`${EXPLORER}${e.evmHash}`} target="_blank" rel="noreferrer">EVM receipt ↗</a>}
           </li>

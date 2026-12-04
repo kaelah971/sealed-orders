@@ -103,7 +103,10 @@ export function Landing() {
             </div>
           ))}
         </div>
-        <div className="cta"><a className="btn primary" href="/demo">Run them yourself</a></div>
+        <div className="cta">
+          <a className="btn primary" href="/demo">Run them yourself</a>
+          <a className="btn text" href="/qday">Then flip the Q-day switch →</a>
+        </div>
       </section>
 
       <section className="section" id="receipts">

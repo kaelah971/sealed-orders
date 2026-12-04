@@ -24,6 +24,7 @@ const GROUPS: Group[] = [
       { href: "/#receipts", label: "Proof & receipts", dot: "pink", icon: "receipt", hint: "What the chain recorded, not what the agent says" },
       { href: "/#record", label: "The record", dot: "sand", icon: "book", hint: "The incidents Writ exists to prevent" },
       { href: "/#faq", label: "FAQ", dot: "grey", icon: "doc", hint: "The questions a reviewer asks first" },
+      { href: "/qday", label: "Q-day drill", dot: "pink", icon: "play", hint: "The day the classical key stops working — flip the switch" },
     ],
   },
   {

@@ -243,3 +243,39 @@ button.primary { background: var(--accent); color: var(--accent-ink); }
 
 /* fragment targets clear the floating pill nav and the sidebar heading */
 .section, .faq { scroll-margin-top: 96px; }
+
+/* Q-day drill */
+.qday-switch { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin: 26px 0 18px; padding: 18px 20px; background:#0d0f11; border:1px solid #202429; border-radius:18px; }
+.qday-switch strong { display:block; font-size:17px; margin: 2px 0 4px; }
+.qday-switch p { margin:0; color:#98a1ab; font-size:13px; max-width: 62ch; }
+.qday-label { font-family: var(--font-mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:#6f7882; }
+.qday-toggle { position:relative; display:inline-flex; align-items:center; gap:10px; padding:8px 16px 8px 8px; border-radius:999px; background:#14171a; border:1px solid #2a2f35; color:#cfd6df; font-size:13px; }
+.qday-toggle .knob { width:30px; height:30px; border-radius:999px; background:#3a4148; transition: background .2s, transform .2s; }
+.qday-toggle.on { background: rgba(255,107,107,.12); border-color:#6b2027; color:#ffc9c9; }
+.qday-toggle.on .knob { background: var(--bad); }
+
+.qday-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
+@media (max-width: 900px) { .qday-grid { grid-template-columns: 1fr; } }
+.qday-card { background:#0d0f11; border:1px solid #202429; border-radius:18px; padding:20px; }
+.qday-card.dead { border-color:#3a1a1d; }
+.qday-card h2 { margin:8px 0 0; font-size:18px; letter-spacing:-.01em; }
+.qday-tag { display:inline-block; font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:3px 9px; border-radius:999px; }
+.qday-tag.bad { color:#ffb3b3; background:rgba(255,107,107,.1); border:1px solid #5c2328; }
+.qday-tag.good { color:var(--accent); background:var(--accent-soft); border:1px solid var(--accent-line); }
+.qday-sub { margin:10px 0 14px; color:#98a1ab; font-size:13px; line-height:1.5; }
+.qday-rows { margin:0 0 14px; display:flex; flex-direction:column; gap:1px; }
+.qday-rows > div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid #1b1f23; font-size:13px; }
+.qday-rows dt { color:#7d8792; }
+.qday-rows dd { margin:0; font-variant-numeric: tabular-nums; }
+.qday-log { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:13px; }
+.qday-log li { padding:9px 12px; border-radius:10px; border:1px solid #202429; background:#101316; color:#cfd6df; }
+.qday-log li.bad { border-left:3px solid var(--bad); }
+.qday-log li.ok { border-left:3px solid var(--good); }
+.qday-verdict { margin:14px 0 0; font-size:14px; font-weight:600; }
+.qday-verdict.bad { color: var(--bad); } .qday-verdict.good { color: var(--accent); }
+.qday-live { margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+.qday-live h2 { margin:6px 0 6px; }
+.qday-live .sub { margin:0; max-width:70ch; }
+.qday-note { margin-top:14px; }
+.qday-note ul { margin:8px 0 0; padding-left:18px; color:#98a1ab; font-size:13px; line-height:1.6; }
+.qday-note li { margin-bottom:8px; }

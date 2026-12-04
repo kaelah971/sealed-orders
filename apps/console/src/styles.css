@@ -85,3 +85,16 @@ button.danger { background: #3a1417; border-color: #6b2027; color: #ffc9c9; }
 .status-empty { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 18px 0 12px; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; }
 .status-empty p { margin: 0; }
 .status-empty button { margin: 0; }
+
+/* policy + receipts */
+.policy-rows { list-style: none; margin: 0; padding: 0; }
+.policy-rows li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.policy-rows li:first-child { border-top: 0; }
+.policy-rows .pk { color: var(--muted); }
+.policy-rows .pv { text-align: right; font-variant-numeric: tabular-nums; }
+.policy-rows .pv.good { color: var(--good); }
+.policy-rows .pv.muted { color: var(--muted); }
+.policy-rows .pn { grid-column: 1 / -1; color: #6f7882; font-size: 11px; }
+.policy-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: #7d8792; font-size: 12px; line-height: 1.5; }
+.entry .dl { background: none; border: 0; padding: 0; margin: 6px 12px 0 0; font-size: 12px; color: var(--accent); cursor: pointer; }
+.entry .dl:hover { text-decoration: underline; }

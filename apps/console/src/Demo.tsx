@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { LogEntry } from "@writ/protocol";
 import { asList, demoApi, type LedgerView, type Status } from "./orders";
 import { Shell } from "./Shell";
+import { downloadReceipt } from "./receipt";
 
 const EXPLORER = "/tx/";
 const short = (a?: string | null) => (a ? `${a.slice(0, 10)}…${a.slice(-4)}` : "—");
@@ -50,6 +51,8 @@ export function Demo() {
         </p>
         <p className="micro" style={{ marginTop: 0 }}>
           Want to sign with your own wallet? <a href="/console">Open the owner console →</a>
+          {" · "}
+          <a href="/qday">See the Q-day drill →</a>
         </p>
       </header>
 
@@ -165,6 +168,7 @@ function Result({ e, note, compact }: { e: LogEntry; note?: string; compact?: bo
       <p className="r-why">{e.reason}</p>
       {note && <p className="r-note">{note}</p>}
       {e.txHash && <a href={`${EXPLORER}${e.txHash}`} target="_blank" rel="noreferrer">View transaction ↗</a>}
+      {e.txHash && <button className="link dl" onClick={() => downloadReceipt(e)}>receipt ↓</button>}
     </div>
   );
 }

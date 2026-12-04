@@ -16,6 +16,10 @@ Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI 
 | **Watch the agent refuse** | <https://heywrit.vercel.app/watch> |
 | **Demo video (1:21, live screen capture)** | <https://heywrit.vercel.app/writ-demo.mp4> — script in [docs/demo-script.md](docs/demo-script.md) |
 | **A transaction, as the chain sees it** | <https://heywrit.vercel.app/tx/04196EE37B5C4C39EE8491AB2288C4158AC3381D7AED98B07D32E5E7C8766CA5> |
+| **The Q-day drill** | <https://heywrit.vercel.app/qday> — what the day breaks, and what it does not |
+| **Verify a receipt yourself** | `node tools/verify-receipt.mjs receipt.json --rest https://api-testnet.qore.host` |
+| **x402 / ERC-8004 mapping** | [docs/x402-pqc.md](docs/x402-pqc.md) |
+| **Verification costs, compared** | [docs/pq-verification-benchmarks.md](docs/pq-verification-benchmarks.md) |
 | **Source** | <https://github.com/kaelah971/writ> |
 
 ---
