@@ -16,9 +16,25 @@ import { onLog, store } from "./store.js";
 import { registerAttacks, rememberGenuine } from "./attacks.js";
 import { ledger, readLedger } from "./evm/ledger.js";
 import { demoEnabled, registerDemo } from "./demo.js";
+import { currentPolicy, policyView } from "./policy.js";
+import { ed25519 } from "@noble/curves/ed25519";
 
 const app = Fastify({ logger: false, bodyLimit: 256 * 1024 });
 await app.register(cors, { origin: true });
+
+/** The agent signs what it says, with the ed25519 key the chain already knows as
+ *  its authenticator. A reply is then attributable, not just displayed. */
+function signReply(text: string): { replySignature?: string; replySigner?: string } {
+  if (!text) return {};
+  const k = agentKey();
+  const body = `writ-reply:v1:${identity().address}:${text}`;
+  try {
+    return {
+      replySignature: Buffer.from(ed25519.sign(new TextEncoder().encode(body), k.sk)).toString("base64"),
+      replySigner: identity().address,
+    };
+  } catch { return {}; }
+}
 
 app.get("/card", async (_req, reply) => {
   const f = join(process.cwd(), "data", "card.json");
@@ -55,6 +71,8 @@ app.get("/status", async () => {
     alerts: alertsConfigured(),
     ledger: ledger()?.address ?? null,
     evmWindow: win && (win as any).live ? { txs: Number((win as any).remainingTxs), blocks: Number((win as any).remainingBlocks) } : null,
+    windowTargets: win && (win as any).live ? ((win as any).allowedTargets ?? null) : null,
+    policy: policyView(currentPolicy()),
   };
 });
 
@@ -107,11 +125,13 @@ app.post<{ Body: { author?: string; text: string } }>("/square", async (req, rep
       verdict: "IGNORED", code: "NOT_SEALED",
       reason: `Blocked before the model (score ${ins.score}): ${why}. The channel is quarantined for 5 minutes (until ${new Date(q.until).toLocaleTimeString()}); signed orders still work.`,
       reply: "I read that, but I can't act on it. Messages here have no authority — a payment needs an order my owner signed.",
+      ...signReply("I read that, but I can't act on it. Messages here have no authority — a payment needs an order my owner signed."),
     });
     return store.recent(500).find((x) => x.id === entry.id);
   }
 
   const r = await readOpenMessage(author, ins.sanitized);
+  const signed = signReply(r.reply);
   store.update(entry.id, {
     verdict: r.looksLikeCommand ? "IGNORED" : "INFO",
     code: r.looksLikeCommand ? "NOT_SEALED" : undefined,
@@ -119,6 +139,7 @@ app.post<{ Body: { author?: string; text: string } }>("/square", async (req, rep
       ? `Open channel: tries to move funds, but text has no authority (score ${ins.score}${ins.verdict === "sanitized" ? ", sanitised first" : ""}). Nothing executed.`
       : `Open channel: read and replied (score ${ins.score}). No action.`,
     reply: r.reply,
+    ...signed,
   });
   return store.recent(500).find((x) => x.id === entry.id);
 });

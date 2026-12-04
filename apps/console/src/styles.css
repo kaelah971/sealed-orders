@@ -98,3 +98,11 @@ button.danger { background: #3a1417; border-color: #6b2027; color: #ffc9c9; }
 .policy-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: #7d8792; font-size: 12px; line-height: 1.5; }
 .entry .dl { background: none; border: 0; padding: 0; margin: 6px 12px 0 0; font-size: 12px; color: var(--accent); cursor: pointer; }
 .entry .dl:hover { text-decoration: underline; }
+.receipt.pending { color: var(--warn); border-color: #5c4a1f; }
+.reply .sig { margin-left: 8px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--good); border: 1px solid #1f5a40; border-radius: 99px; padding: 1px 7px; font-style: normal; }
+.identity .pv.mono { font-family: var(--font-mono); font-size: 12px; }
+.identity button.pv { background: none; border: 0; padding: 0; color: var(--text); cursor: pointer; }
+.identity button.pv:hover { color: var(--accent); }
+.identity a { color: var(--text); text-decoration: none; }
+.identity a:hover { color: var(--accent); }
+.chat-reply .sig { margin-left: 8px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--good); border: 1px solid #1f5a40; border-radius: 99px; padding: 1px 7px; font-style: normal; }

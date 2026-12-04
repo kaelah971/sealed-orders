@@ -18,6 +18,7 @@ Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI 
 | **A transaction, as the chain sees it** | <https://heywrit.vercel.app/tx/04196EE37B5C4C39EE8491AB2288C4158AC3381D7AED98B07D32E5E7C8766CA5> |
 | **The Q-day drill** | <https://heywrit.vercel.app/qday> — what the day breaks, and what it does not |
 | **Verify a receipt yourself** | `node tools/verify-receipt.mjs receipt.json --rest https://api-testnet.qore.host` |
+| **What the agent may do** | [docs/policy.md](docs/policy.md) — the chain caps, the scoped EVM window, and the policy file |
 | **x402 / ERC-8004 mapping** | [docs/x402-pqc.md](docs/x402-pqc.md) — with a runnable facilitator: `node tools/x402-facilitator.mjs` |
 | **Verification costs, compared** | [docs/pq-verification-benchmarks.md](docs/pq-verification-benchmarks.md) |
 | **Source** | <https://github.com/kaelah971/writ> |

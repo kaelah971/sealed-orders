@@ -99,6 +99,7 @@ export function App(): JSX.Element {
             onOverspend={() => run("Owner-signed order above the chain limit…", () => sendOrder(payAction(status?.payees?.[0]?.address ?? status!.agent, "50", "over the limit", true)))} />
         </section>
         <section className="col col-c">
+          <Identity s={status} />
           <AgentLog log={log} />
           <Receipts view={receipts} />
         </section>
@@ -276,6 +277,9 @@ function Policy({ s }: { s: Status | null }) {
   const exp = s.authenticator ? new Date(s.authenticator.expiry * 1000) : null;
   const hours = exp ? Math.max(0, Math.round((exp.getTime() - Date.now()) / 3_600_000)) : null;
   const payees = s.payees?.length ?? 0;
+  const blocks = s.evmWindow?.blocks ?? 0;
+  const mins = Math.round((blocks * 5) / 60); // ~5 s blocks on the testnet
+  const policy = s.policy ?? null;
   return (
     <div className="card policy">
       <h2>What the agent may do</h2>
@@ -284,10 +288,15 @@ function Policy({ s }: { s: Status | null }) {
         <Row k="Per payment" v={s.limits ? s.limits.perTx : "not linked"} good={!!s.limits} />
         <Row k="Per day" v={s.limits ? s.limits.daily : "—"} good={!!s.limits} />
         <Row k="Checked payees" v={payees ? `${payees} address${payees === 1 ? "" : "es"}` : "none yet"} good={payees > 0} />
-        <Row k="Scoped EVM window" v={s.evmWindow ? `${s.evmWindow.txs} txs · ${s.evmWindow.blocks} blocks left` : "closed"}
-          good={!!s.evmWindow} note={s.evmWindow ? undefined : "the owner opens one, signed — the agent cannot"} />
+        <Row k="Scoped EVM window"
+          v={s.evmWindow ? `${s.evmWindow.txs} txs · ${blocks.toLocaleString("en-US")} blocks (~${mins < 60 ? `${mins} min` : `${Math.round(mins / 60)} h`})` : "closed"}
+          good={!!s.evmWindow} note={s.evmWindow ? "renews with the owner's key, not the agent's" : "the owner opens one, signed — the agent cannot"} />
+        <Row k="Window may touch" v={s.windowTargets?.length ? `${s.windowTargets.length} contract${s.windowTargets.length === 1 ? "" : "s"}` : s.evmWindow ? "anything (unscoped)" : "—"}
+          good={!!s.windowTargets?.length} note={s.windowTargets?.length ? s.windowTargets.join(" · ") : undefined} />
         <Row k="Owner authenticator" v={s.authenticator?.linked ? `linked · ${hours} h left` : "not linked"} good={!!s.authenticator?.linked} />
         <Row k="PQ key on chain" v={s.kemRegistered ? "ML-KEM-1024 registered" : "not registered"} good={s.kemRegistered} />
+        {policy && <Row k="Owner's policy" v={policy.expiresAt ? `until ${new Date(policy.expiresAt).toLocaleString()}` : "open-ended"} good={!policy.expiresAt || new Date(policy.expiresAt) > new Date()}
+          note={[policy.perTx ? `${policy.perTx} per payment` : null, policy.payees.length ? `${policy.payees.length} allowed payees` : null, policy.signedBy ? `signed by ${policy.signedBy.slice(0, 10)}…` : null].filter(Boolean).join(" · ") || undefined} />}
       </ul>
       <p className="policy-note">
         A QoreChain account is post-quantum protected only after it registers an ML-DSA-87 key — and that first
@@ -345,6 +354,26 @@ function PayeeBook({ status, disabled, refresh, onChange }: { status: Status | n
   );
 }
 
+function Identity({ s }: { s: Status | null }) {
+  if (!s) return null;
+  const copy = (v: string) => navigator.clipboard?.writeText(v);
+  return (
+    <div className="card identity">
+      <h2>Agent identity</h2>
+      <p className="hint">Everything below is on chain. Nothing here is the agent's own claim.</p>
+      <ul className="policy-rows">
+        <li><span className="pk">Agent</span><button className="pv mono link" onClick={() => copy(s.agent)} title="Copy the agent address">{short(s.agent)}</button></li>
+        <li><span className="pk">Treasury</span><button className="pv mono" onClick={() => copy(s.treasury)} title="Copy the treasury address">{short(s.treasury)}</button></li>
+        <li><span className="pk">Receipt ledger</span>
+          <span className="pv mono">{s.ledger ? <a href={`https://explore.qore.network/address/${s.ledger}`} target="_blank" rel="noreferrer">{short(s.ledger)} ↗</a> : "—"}</span>
+        </li>
+        <li><span className="pk">Signing keys</span><span className={`pv ${s.kemRegistered ? "good" : "muted"}`}>{s.kemRegistered ? "ML-DSA-87 + ML-KEM-1024" : "classical only"}</span></li>
+        <li><span className="pk">Authenticator</span><span className={`pv ${s.authenticator?.linked ? "good" : "muted"}`}>{s.authenticator?.linked ? (s.authenticator.permissions ?? []).join(" · ") : "not linked"}</span></li>
+      </ul>
+    </div>
+  );
+}
+
 function AgentLog({ log }: { log: LogEntry[] }) {
   const items = log.slice().reverse();
   return (
@@ -362,10 +391,19 @@ function AgentLog({ log }: { log: LogEntry[] }) {
             </div>
             <p className="sum">{e.summary}</p>
             <p className="why">{e.reason || (e.code ? REFUSAL[e.code] : "")}</p>
-            {e.reply && <p className="reply">Agent replied: “{e.reply}”</p>}
+            {e.reply && (
+              <p className="reply">
+                Agent replied: “{e.reply}”
+                {e.replySignature && (
+                  <span className="sig" title={`${e.replySigner ?? "agent"} signed this reply with its ed25519 authenticator key
+${e.replySignature}`}>signed ✓</span>
+                )}
+              </p>
+            )}
             {e.txHash && <a href={`${EXPLORER}${e.txHash}`} target="_blank" rel="noreferrer">View transaction ↗</a>}
             {e.txHash && <button className="link dl" onClick={() => downloadReceipt(e)}>receipt ↓</button>}
             {e.receipt && <span className="receipt" title="The EVM ledger verified the agent's ML-DSA-87 signature with the pqcVerify precompile">PQ receipt on chain</span>}
+            {e.verdict === "EXECUTED" && !e.receipt && <span className="receipt pending" title="Paid on the cosmos lane; the EVM receipt was not written (window closed or write failed)">receipt pending</span>}
             {e.evmHash && e.evmHash !== e.txHash && <a href={`${EXPLORER}${e.evmHash}`} target="_blank" rel="noreferrer">EVM receipt ↗</a>}
           </li>
         ))}

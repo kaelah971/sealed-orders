@@ -82,6 +82,10 @@ export const REFUSAL = {
   REPLAY: "Order was already used (replay).",
   PAUSED: "Agent is paused by the owner.",
   POLICY: "Payee is not in the trusted list and the order did not confirm a new payee.",
+  PAYEE_NOT_ALLOWED: "The owner's signed policy does not allow paying this address.",
+  POLICY_LIMIT: "The amount is above the limit in the owner's signed policy.",
+  POLICY_EXPIRED: "The owner's signed policy has expired; no payment can be made under it.",
+  RECEIPT_PENDING: "Paid, but the on-chain receipt was not written yet.",
   CHAIN_REFUSED: "QoreChain refused the payment (spending rule, expiry or revocation).",
 } as const;
 export type RefusalCode = keyof typeof REFUSAL;
@@ -110,6 +114,9 @@ export interface LogEntry {
   /** True once the on-chain receipt ledger accepted the order. */
   receipt?: boolean;
   reply?: string;
+  /** The agent's own ML-DSA-87 signature over the reply text, when it signed one. */
+  replySignature?: string;
+  replySigner?: string;
 }
 
 export const toUqor = (qor: string | number): string => {

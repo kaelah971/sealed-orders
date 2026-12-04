@@ -22,6 +22,9 @@ export PATH=$HOME/.local/node20/bin:$PATH
 pm2 start npm --name writ-agent -- run start -w apps/agent
 pm2 start ~/.local/bin/cloudflared --name writ-tunnel --     tunnel --url http://127.0.0.1:8787 --no-autoupdate
 pm2 save
+
+# keep the scoped EVM window alive (it lapses after ~5 h and receipts stop)
+crontab -l | { cat; echo '*/20 * * * * cd ~/writ && PATH=$HOME/.local/node20/bin:$PATH npx tsx apps/agent/src/cli/keeper.ts >> ~/keeper.log 2>&1'; } | crontab -
 crontab -l | { cat; echo '@reboot sleep 25 && pm2 resurrect'; } | crontab -
 ```
 

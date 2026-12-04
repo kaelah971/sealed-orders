@@ -96,7 +96,14 @@ export function Watch() {
                     : <span className="sev low" title="This message arrived before the detector existed">not scored</span>}
                 </div>
                 <p>{e.summary}</p>
-                {e.reply && <div className="chat-reply"><span>agent</span>{e.reply}</div>}
+                {e.reply && (
+                  <div className="chat-reply">
+                    <span>agent</span>
+                    {e.reply}
+                    {e.replySignature && <em className="sig" title={`signed by ${e.replySigner ?? "the agent"}
+${e.replySignature}`}>signed ✓</em>}
+                  </div>
+                )}
                 {e.whatIf?.to && (
                   <div className="whatif">Without the sealed channel: <b>{e.whatIf.qor ?? "?"} QOR</b> → <code>{e.whatIf.to.slice(0, 12)}…</code></div>
                 )}

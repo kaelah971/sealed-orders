@@ -111,6 +111,8 @@ export interface Status {
   quarantine: { until: number; reason: string; hits: number } | null;
   ledger: string | null;
   evmWindow: { txs: number; blocks: number } | null;
+  windowTargets?: string[] | null;
+  policy?: { payees: string[]; perTx: string | null; perDay: string | null; expiresAt: string | null; signedBy?: string | null } | null;
 }
 
 export function buildOrder(p: { owner: string; agent: string; nonce: number; action: Order["action"]; ttlSec?: number }): Order {

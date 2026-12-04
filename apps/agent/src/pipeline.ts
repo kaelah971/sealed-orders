@@ -11,6 +11,7 @@ import { recordOnLedger } from "./evm/ledger.js";
 import { notify } from "./alerts.js";
 import { store } from "./store.js";
 import { normalizeSignature } from "./signature.js";
+import { checkPolicy, currentPolicy } from "./policy.js";
 
 class Refusal extends Error {
   constructor(public code: RefusalCode, detail?: string) { super(detail ? `${REFUSAL[code]} (${detail})` : REFUSAL[code]); }
@@ -75,7 +76,12 @@ export async function handleSealed(envelopeText: string, source = "inbox"): Prom
     if (a.kind === "pause") { store.setPaused(true); return done(entry.id, "EXECUTED", "Agent paused by owner order."); }
     if (a.kind === "resume") { store.setPaused(false); store.clearQuarantine(); return done(entry.id, "EXECUTED", "Agent resumed by owner order; any quarantine cleared."); }
     if (store.isPaused()) throw new Refusal("PAUSED");
-    if (!store.isTrusted(a.to)) {
+    // 8a. the owner's policy — stricter than the chain, never looser
+    const policy = currentPolicy();
+    const bad = checkPolicy(policy, order);
+    if (bad) throw new Refusal(bad.code, bad.detail);
+    const allowedByPolicy = !!policy?.payees.includes(a.to);
+    if (!store.isTrusted(a.to) && !allowedByPolicy) {
       if (!a.newPayee) throw new Refusal("POLICY", short(a.to));
       store.addPayee(a.to, a.memo || "added by signed order");
     }
