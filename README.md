@@ -2,9 +2,9 @@
 
 **An AI agent you can safely give a wallet: it can read anything, but it can only pay when its owner signs — and the chain caps what it can spend.**
 
-[![Writ — technical explanation: a sentence is not an order, so the order is sealed and the chain caps it](docs/writ-technical.gif)](https://heywrit.vercel.app/writ-technical.mp4)
+[![Writ — technical explanation: the cryptography worked, the approval didn't, so the order is sealed and the chain caps it](docs/writ-technical.gif)](https://heywrit.vercel.app/writ-technical.mp4)
 
-*1:52 technical explanation (narrated). GitHub cannot play an MP4 inside a README, so the loop above is the inline preview — click it for the full video with sound.*
+*2:42 technical explanation (narrated): the two failures that started this, the agent that reads but cannot sign, the eleven checks, the Q-day drill, and the receipts. GitHub cannot play an MP4 inside a README, so the loop above is the inline preview — click it for the full film with sound.*
 
 Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI Agents** track. Project page: <https://build.qorechain.io/p/writ>.
 
@@ -24,6 +24,35 @@ Built for the QoreChain Developer Fest, *Build Before Q-Day*, **Post-Quantum AI 
 | **Source** | <https://github.com/kaelah971/writ> |
 
 ---
+
+![The owner console: what the agent may do, the scoped EVM window, and receipts read from the chain](docs/screens/console.jpg)
+
+## What changed after the submission
+
+The entry closed on 2 December. Everything below landed afterwards, runs live, and is what the film above narrates.
+
+| Feature | Where it lives | What it proves |
+|---|---|---|
+| **A real navigation** — sidebar on desktop, tab bar on mobile, one page per job | `Shell.tsx` | a first-time visitor can find the drill, the console and the proof without a tour |
+| **The Q-day drill** | [`/qday`](https://heywrit.vercel.app/qday) | flip one switch: a classical-key wallet drains, this one keeps its balance. The refusal beside it is real, sent to the live agent |
+| **The owner's policy** | `apps/agent/src/policy.ts` | a second, stricter layer under the chain's caps: `PAYEE_NOT_ALLOWED`, `POLICY_LIMIT`, `POLICY_EXPIRED` |
+| **A scoped EVM window** | `apps/agent/src/cli/keeper.ts` | `MsgOpenEVMWindow` with `allowedTargets` — the agent's EVM lane can write to the receipt ledger and nothing else |
+| **Signed replies** | `apps/agent/src/server.ts` | the agent signs what it says with the ed25519 key the chain knows as its authenticator |
+| **Portable receipts** | `tools/verify-receipt.mjs` | download one order, verify the digest offline, then check the transaction on chain — in 2035, without trusting us |
+| **x402 facilitator** | `tools/x402-facilitator.mjs` | the same sealed order authorises an HTTP payment: 402 with a reason, or 200 with a receipt |
+| **Verification economics** | [docs/pq-verification-benchmarks.md](docs/pq-verification-benchmarks.md) | what an ML-DSA verifier costs on QoreChain, on the EVM, and why "audited" is the real gap |
+
+## Where Writ sits
+
+Most agent wallets give the model a key, then try to police what it says. Writ moves the decision out of the model entirely: money moves only from an **order the owner signed**, sealed to one agent, and the limits sit in QoreChain's account module where the agent cannot reach them.
+
+That makes it the **authorization layer for agent payments**, not another wallet with guardrails. An x402 endpoint can accept a sealed order as its payment payload; each executed order leaves an ERC-8004-shaped validation record; and the same order format works on any chain that can verify ML-DSA, with QoreChain's precompile making it cheap today.
+
+![The demo: four real attacks, refused with distinct codes](docs/screens/demo.jpg)
+
+![The Q-day drill: the classical key breaks, and the balance does not move](docs/screens/qday.jpg)
+
+<img src="docs/screens/mobile.jpg" alt="The same console on a phone: one tab per job" width="320">
 
 ## What it is, in one paragraph
 
@@ -168,6 +197,17 @@ All on `qorechain-diana` (testnet). Heights are included so they can be checked 
 | The relayer has a post-quantum key | [`ADE3FBE6…`](https://explore.qore.network/tx/ADE3FBE66BEF5C9E024CDEF566EF62345F1D68B4ACE50B126F8544B0081420D0) | 11,141,841 |
 | The treasury has a post-quantum key | [`A79EC3A4…`](https://explore.qore.network/tx/A79EC3A440F91841CD74987BE1B8EF85B7C6225BE6F7064F4B63CDFD9A4EBBE1) | 11,141,844 |
 | The owner linked the agent's key with limits: send only, 10 QOR/payment, 25 QOR/day, 24 h | [`EAC98D1E…`](https://explore.qore.network/tx/EAC98D1ECA337BDF3854CDC7E34B05BA5EA409ED22A84EB24668B16E2A71775A) | 11,141,853 |
+
+### After the submission: the window, the policy, the receipts
+
+| What | Transaction | Why it matters |
+|---|---|---|
+| Funding the sandbox treasury | [`E33E4229…`](https://explore.qore.network/tx/E33E42297A1123DEDA6EC74DEDC8E89614C819DFDCF839182F255A28512C47FF) | the demo can keep paying after the submission |
+| Funding the sandbox relayer | [`E645FF2E…`](https://explore.qore.network/tx/E645FF2E5443) | receipt writes pay gas; without it receipts stop even when the payment succeeds |
+| A sealed order, executed with its receipt | [`E0157572…`](https://explore.qore.network/tx/E015757264B5ECC7AD372DFCF009602526E0FEC37FBD2C9BD0656678E1EEA465) | message #40: verdict `EXECUTED`, `receipt: true`, ledger count 8 |
+| The scoped EVM window | `/status` → `evmWindow { txs: 60, blocks: 17,279 }`, `windowTargets: ["0x0670…"]` | the agent's EVM lane is limited to the receipt contract, by the chain, for ~5 hours at a time |
+
+The window is deliberately short — 17,280 blocks is about five hours on the testnet — so a keeper renews it (`apps/agent/src/cli/keeper.ts`, cron in [docs/DEPLOY.md](docs/DEPLOY.md)). When it lapses, payments still settle and the EVM receipt waits; the console says **receipt pending** rather than pretending.
 
 ### The sealed channel
 
