@@ -74,8 +74,24 @@ A validation record that anyone can check in 2035 is the point of the receipt bu
 (`tools/verify-receipt.mjs`): it carries the claim, a digest over it, and the transaction — enough to
 re-verify without trusting our dashboard, our server, or this repository.
 
-## Status
+## It runs
 
-This is a design note, not shipped code. The shipped parts are the sealed order, the hybrid
-signature, the on-chain caps, the receipts, and the offline verifier. A facilitator adapter is the
-next step, and it is small: `/inbox` already accepts exactly this envelope.
+`tools/x402-facilitator.mjs` is a working facilitator. It does not re-implement verification — it
+forwards the envelope to the agent's `/inbox`, which is the same eleven-check pipeline a chat
+message goes through, and maps the verdict onto x402:
+
+```console
+$ node tools/x402-facilitator.mjs --port 4020 --agent https://sealed-agent.paywiththence.cv
+
+$ curl -i localhost:4020/weather
+HTTP/1.1 402 Payment Required
+www-authenticate: x402 realm="writ"
+
+$ curl -s localhost:4020/weather -H "X-PAYMENT: $(printf '{"envelope":"not-a-real-envelope"}' | base64)"
+{"x402Version":1,"scheme":"writ-sealed-order","verdict":"REFUSED","code":"NOT_SEALED",
+ "reason":"Not a sealed order. Open-channel text can never move funds.","txHash":null}
+```
+
+`EXECUTED` becomes `200` with the receipt in `X-PAYMENT-RESPONSE`; anything else becomes `402` with
+the refusal code and the reason the agent gave. One verifier, two front doors — and the refusal above
+is the live agent's answer, not a mock.

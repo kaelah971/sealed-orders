@@ -108,6 +108,12 @@ export function Demo() {
                 ? <>Ledger <a href={`https://explore.qore.network/address/${receipts.address}`} target="_blank" rel="noreferrer">{short(receipts.address)} ↗</a></>
                 : "No sandbox ledger yet."}
             </p>
+            {s && !s.evmWindow && (
+              <p className="hint" style={{ marginTop: 0 }}>
+                The scoped EVM window is closed, so a new order still pays but its receipt waits for the owner to
+                reopen the window. That is the chain enforcing the limit, not a bug in the ledger.
+              </p>
+            )}
             <ol className="mini-receipts">
               {(receipts?.entries ?? []).slice(0, 8).map((e) => (
                 <li key={e.orderHash}>
